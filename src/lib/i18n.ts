@@ -23,7 +23,7 @@ const en = {
   next: "Next card",
 
   orderTitle: "Your order",
-  orderNote: "Change the example. The rarer the picture, the likelier the miss.",
+  orderNote: "Write your own order. The grey text is only an example. The rarer the picture, the likelier the miss.",
   orderPlaceholder: "Describe a picture in one sentence…",
   submit: "Order it",
   remixing: (n: number) => `Remix of No. ${pad(n)}`,
@@ -108,7 +108,7 @@ const ja: typeof en = {
   next: "次のカード",
 
   orderTitle: "注文",
-  orderNote: "例文を書き換えてください。珍しい絵ほど、描き損じやすくなります。",
+  orderNote: "注文は自分で書いてください(薄い文字は例です)。珍しい絵ほど、描き損じやすくなります。",
   orderPlaceholder: "描いてほしい絵を一文で…",
   submit: "この絵を注文する",
   remixing: (n: number) => `No. ${pad(n)} のリミックス`,

@@ -49,6 +49,17 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .console { position: absolute; left: 0; top: 0; width: 68%; }
 .console pre, .clock pre { margin: 0; padding: 8px 8px 8px; font-family: var(--mono); font-size: 12px; line-height: 16px; white-space: pre; overflow: hidden; }
 .console pre { height: 96px; }
+/* the desk is rearranged a little on every screen */
+.at-deck .console { left: 8px; top: 8px; width: 60%; }
+.at-deck .clock { right: 8px; top: 0; width: 48%; }
+.at-order .console { top: 16px; width: 72%; }
+.at-order .clock { top: 0; width: 40%; }
+.at-work .console { left: 16px; width: 64%; }
+.at-work .clock { right: 16px; top: 24px; width: 44%; }
+.at-verdict .console { left: 8px; top: 16px; width: 76%; }
+.at-verdict .clock { top: 0; width: 40%; }
+.at-guide .console { top: 8px; width: 56%; }
+.at-guide .clock { top: 24px; width: 52%; }
 .clock { position: absolute; right: 0; top: 16px; width: min(50%, 248px); }
 .clock pre { font-size: 12px; line-height: 16px; }
 
@@ -94,9 +105,7 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .cardWrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; gap: 8px; }
 .arrow { height: 64px; font-size: 28px; text-align: center; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); line-height: 40px; }
 .arrow:active { background: var(--ink); color: var(--paper); }
-.wcard { display: flex; flex-direction: column; gap: 16px; padding: 0 0 16px; border: 2px solid var(--ink); background: var(--paper); box-shadow: 4px 4px 0 var(--ink); animation: deal 0.18s steps(3); }
-@keyframes deal { from { transform: translate(-4px, -4px); } }
-.wno { display: block; background: var(--ink); color: var(--paper); font-size: 12px; padding: 2px 8px; line-height: 16px; }
+.wcard { display: flex; flex-direction: column; gap: 16px; padding: 16px 0; border: 2px solid var(--ink); background: var(--paper); box-shadow: 4px 4px 0 var(--ink); }
 .wcard h3 { font-size: 24px; font-weight: 700; line-height: 24px; padding: 0 16px; }
 .hint { font-size: 16px; line-height: 24px; padding: 0 16px; }
 .example { font-size: 16px; line-height: 24px; padding-top: 8px; margin: 0 16px; border-top: 1px dashed var(--ink); }

@@ -75,8 +75,56 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const p2 = (n: number) => String(n).padStart(2, "0");
 
-/** The desktop behind the main window: a console log and a clock, as on an old workstation. */
-export function Desk({ count }: { count: number | null }) {
+type DeskPhase = "intro" | "deck" | "order" | "work" | "verdict" | "guide";
+
+/** What the background terminal shows on each screen: a little Linux session that follows along. */
+function consoleText(phase: DeskPhase, count: number | null, clock: string) {
+  const n = count ?? 0;
+  const last = Math.max(1, n);
+  switch (phase) {
+    case "deck":
+      return `$ ls ~/cards
+brim   clock  count     date   left
+order  physics  scale   text   ...
+$ wc -l ~/cards/* | tail -1
+  ${CARDS.length} total
+$ `;
+    case "order":
+      return `$ cat /etc/motd
+Order something it has rarely seen.
+$ vi ~/order.txt
+"order.txt" [New]
+$ `;
+    case "work":
+      return `$ ps aux | grep ood
+ood  4127 97.3  draw    --size 768
+ood  4128  2.1  inspect --strict
+$ tail -f /var/log/ood/draw.log
+$ `;
+    case "verdict":
+      return `$ tail -n 3 /var/log/ood/inspect.log
+[ok] picture received
+[..] checking conditions
+[!!] mismatch found
+$ `;
+    case "guide":
+      return `$ ls -lt /var/lib/ood/specimens | head -3
+-rw-r--r-- 1 ood ood 181K ${String(last).padStart(4, "0")}.jpg
+-rw-r--r-- 1 ood ood 176K ${String(Math.max(1, last - 1)).padStart(4, "0")}.jpg
+$ ls /var/lib/ood/specimens | wc -l
+${n}
+$ `;
+    default:
+      return `$ uname -a
+Linux ood 6.8.0-ood #1 SMP x86_64 GNU/Linux
+$ uptime
+ ${clock.slice(11, 19) || "00:00:00"} up 3 days,  load average: 0.08
+$ `;
+  }
+}
+
+/** The desktop behind the main window: a terminal and a clock, rearranged a little on every screen. */
+export function Desk({ count, phase }: { count: number | null; phase: DeskPhase }) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
@@ -87,17 +135,12 @@ export function Desk({ count }: { count: number | null }) {
     ? `${DAYS[now.getDay()]} ${MONTHS[now.getMonth()]} ${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())} ${now.getFullYear()}`
     : "";
   return (
-    <div className="desk" aria-hidden>
+    <div className={`desk at-${phase}`} aria-hidden>
       <div className="win console">
         <div className="titlebar">
           <span>Shell Tool 1.1</span>
         </div>
-        <pre>{`ood% dmesg
-Out of Distribution Release 1.1 (GENERIC)
-Copyright (c) 2026 Makoto Amano
-cards = ${CARDS.length} weaknesses
-specimens = ${count ?? "-"}
-ood% `}</pre>
+        <pre>{consoleText(phase, count, clock)}</pre>
       </div>
       <div className="win clock">
         <div className="titlebar">

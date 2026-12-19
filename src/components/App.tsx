@@ -72,7 +72,7 @@ export default function App() {
   const startOrder = (id?: string) => {
     setCard(id);
     setRemixOf(undefined);
-    setOrder(id ? (cardById(id)?.[lang].example ?? "") : "");
+    setOrder(""); // the example is only a placeholder: the visitor writes the order themselves
     setPhase("order");
   };
 
@@ -157,7 +157,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Desk count={count} />
+      <Desk count={count} phase={phase} />
 
       <div className="win main">
         <header className="titlebar">
@@ -175,7 +175,7 @@ export default function App() {
         {phase === "intro" && (
           <section className="intro">
             <div className="introMain">
-              <p className="prompt">ood% cat README</p>
+              <p className="prompt">$ cat README</p>
               <p className="kicker">{t.subtitle}</p>
               <h1>
                 Out of
@@ -185,7 +185,7 @@ export default function App() {
               <p className="lead">{t.lead}</p>
               {count !== null && <p className="count">{t.collected(count)}</p>}
               <p className="prompt">
-                ood% <i className="cursor" aria-hidden />
+                $ <i className="cursor" aria-hidden />
               </p>
             </div>
             <div className="actions two">
@@ -210,9 +210,6 @@ export default function App() {
                 ‹
               </button>
               <article className="wcard" key={c.id}>
-                <span className="wno">
-                  W-{String(cardIdx + 1).padStart(2, "0")} / {CARDS.length}
-                </span>
                 <h3>{c[lang].name}</h3>
                 <p className="hint">{c[lang].hint}</p>
                 <p className="example">“{c[lang].example}”</p>
@@ -248,7 +245,7 @@ export default function App() {
                 value={order}
                 maxLength={200}
                 rows={4}
-                placeholder={t.orderPlaceholder}
+                placeholder={!remixOf && card ? cardById(card)?.[lang].example : t.orderPlaceholder}
                 onChange={(e) => setOrder(e.target.value)}
                 autoFocus
               />
@@ -369,7 +366,7 @@ export default function App() {
             </nav>
           </header>
           <div className="man">
-            <p className="prompt">ood% man ood</p>
+            <p className="prompt">$ man ood</p>
             <p className="manHead">
               <span>OOD(1)</span>
               <span>{t.aboutTitle}</span>
