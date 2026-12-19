@@ -30,7 +30,9 @@ async function post(path: string, body: unknown, oidc: string | null, timeoutMs:
   });
   if (res.status === 402 || res.status === 429) throw new GatewayError("busy");
   if (!res.ok) {
-    console.error("gateway", path, res.status, (await res.text()).slice(0, 300));
+    const text = (await res.text()).slice(0, 1500);
+    console.error("gateway", path, res.status, text);
+    if (res.status === 403) throw new GatewayError("no_credit");
     throw new GatewayError(res.status === 400 ? "refused" : "upstream");
   }
   return res.json();
