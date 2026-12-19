@@ -1,0 +1,383 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CARDS, cardById } from "@/lib/cards";
+import { hunt, listPage, publish } from "@/lib/client";
+import { dict } from "@/lib/i18n";
+import type { Condition, Lang } from "@/lib/types";
+import { missCount } from "@/lib/types";
+import Guide from "./Guide";
+import { Checks, Plate, Stamp } from "./parts";
+
+type Phase = "intro" | "deck" | "order" | "work" | "verdict" | "guide";
+type Run = {
+  titleEn?: string;
+  titleJa?: string;
+  conditions?: Condition[];
+  src?: string;
+  model?: string;
+  judged?: boolean;
+  id?: string;
+  claim?: string;
+  storable?: boolean;
+  error?: string;
+};
+
+const LANG_KEY = "ood.lang";
+
+export default function App() {
+  const [lang, setLang] = useState<Lang>("en");
+  const t = dict[lang];
+  const [phase, setPhase] = useState<Phase>("intro");
+  const [about, setAbout] = useState(false);
+  const [count, setCount] = useState<number | null>(null);
+
+  const [cardIdx, setCardIdx] = useState(0);
+  const [card, setCard] = useState<string | undefined>();
+  const [order, setOrder] = useState("");
+  const [remixOf, setRemixOf] = useState<{ id: string; number: number } | undefined>();
+
+  const [run, setRun] = useState<Run>({});
+  const [human, setHuman] = useState<(boolean | null)[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [added, setAdded] = useState<number | null>(null);
+  const [pubError, setPubError] = useState<string | null>(null);
+  const abort = useRef<AbortController | null>(null);
+  const [openId, setOpenId] = useState<string | undefined>();
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved === "en" || saved === "ja") setLang(saved);
+      else if (navigator.language.startsWith("ja")) setLang("ja");
+    } catch {}
+    setCardIdx(Math.floor(Math.random() * CARDS.length));
+    const s = new URLSearchParams(location.search).get("s");
+    if (s && /^[\w-]{6,20}$/.test(s)) {
+      setOpenId(s);
+      setPhase("guide");
+    }
+    listPage()
+      .then((p) => setCount(p.offline ? null : (p.items[0]?.number ?? 0)))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {}
+  }, [lang]);
+
+  const startOrder = (id?: string) => {
+    setCard(id);
+    setRemixOf(undefined);
+    setOrder(id ? (cardById(id)?.[lang].example ?? "") : "");
+    setPhase("order");
+  };
+
+  const remix = useCallback((s: { id: string; number: number; order: string; card?: string }) => {
+    setCard(s.card);
+    setOrder(s.order);
+    setRemixOf({ id: s.id, number: s.number });
+    setOpenId(undefined);
+    setPhase("order");
+  }, []);
+
+  const submit = async () => {
+    const text = order.replace(/\s+/g, " ").trim();
+    if (text.length < 4 || text.length > 200) return;
+    abort.current?.abort();
+    const ac = new AbortController();
+    abort.current = ac;
+    setRun({});
+    setHuman([]);
+    setAdded(null);
+    setPubError(null);
+    setPhase("work");
+    try {
+      await hunt(
+        { order: text, card, remixOf: remixOf?.id },
+        (e) => {
+          if (e.type === "plan") setRun((r) => ({ ...r, titleEn: e.titleEn, titleJa: e.titleJa, conditions: e.conditions }));
+          else if (e.type === "image") setRun((r) => ({ ...r, src: e.src, model: e.model }));
+          else if (e.type === "judge") {
+            setRun((r) => ({ ...r, conditions: e.conditions, judged: true }));
+            setHuman(e.conditions.map(() => null));
+            setPhase("verdict");
+          } else if (e.type === "done") setRun((r) => ({ ...r, id: e.id, claim: e.claim, storable: e.storable }));
+          else if (e.type === "error") setRun((r) => ({ ...r, error: e.code }));
+        },
+        ac.signal,
+      );
+    } catch {
+      if (!ac.signal.aborted) setRun((r) => ({ ...r, error: "default" }));
+    }
+  };
+
+  const conditions: Condition[] = (run.conditions ?? []).map((c, i) =>
+    human[i] === null || human[i] === undefined ? c : { ...c, human: human[i] as boolean },
+  );
+  const miss = run.judged ? missCount(conditions) : 0;
+
+  const flip = (i: number) => {
+    if (added !== null) return;
+    setHuman((h) => {
+      const next = [...h];
+      const c = run.conditions?.[i];
+      if (!c) return h;
+      const current = next[i] ?? c.judge === true;
+      const flipped = !current;
+      next[i] = flipped === (c.judge === true) ? null : flipped;
+      return next;
+    });
+  };
+
+  const doPublish = async () => {
+    if (!run.id || !run.claim || busy) return;
+    setBusy(true);
+    setPubError(null);
+    try {
+      const n = await publish(run.id, run.claim, human);
+      setAdded(n);
+      setCount((c) => Math.max(c ?? 0, n));
+    } catch (e) {
+      setPubError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const err = (code?: string) => (code ? (t.errors[code] ?? t.errors.default) : "");
+  const title = lang === "ja" ? run.titleJa : run.titleEn;
+  const c = CARDS[cardIdx];
+
+  return (
+    <div className="app">
+      <header className="top">
+        <button className="brand" onClick={() => setPhase("intro")}>
+          Out of Distribution
+        </button>
+        <nav>
+          <button onClick={() => setLang(lang === "en" ? "ja" : "en")} lang={lang === "en" ? "ja" : "en"}>
+            {t.lang}
+          </button>
+          <button onClick={() => setAbout(true)}>{t.about}</button>
+        </nav>
+      </header>
+
+      <main className={`stage ${phase}`}>
+        {phase === "intro" && (
+          <section className="intro">
+            <div className="introMain">
+              <p className="kicker">{t.subtitle}</p>
+              <h1>
+                Out of
+                <br />
+                Distribution
+              </h1>
+              <p className="lead">{t.lead}</p>
+              {count !== null && <p className="count">{t.collected(count)}</p>}
+            </div>
+            <div className="actions two">
+              <button className="ghost" onClick={() => setPhase("guide")}>
+                {t.guide}
+              </button>
+              <button className="primary" onClick={() => setPhase("deck")}>
+                {t.hunt}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {phase === "deck" && (
+          <section className="deck">
+            <div className="secHead">
+              <h2>{t.deckTitle}</h2>
+              <p>{t.deckNote}</p>
+            </div>
+            <div className="cardWrap">
+              <button className="arrow" aria-label={t.prev} onClick={() => setCardIdx((i) => (i + CARDS.length - 1) % CARDS.length)}>
+                ‹
+              </button>
+              <article className="wcard" key={c.id}>
+                <span className="wno">
+                  W-{String(cardIdx + 1).padStart(2, "0")} / {CARDS.length}
+                </span>
+                <h3>{c[lang].name}</h3>
+                <p className="hint">{c[lang].hint}</p>
+                <p className="example">“{c[lang].example}”</p>
+              </article>
+              <button className="arrow" aria-label={t.next} onClick={() => setCardIdx((i) => (i + 1) % CARDS.length)}>
+                ›
+              </button>
+            </div>
+            <div className="dots" aria-hidden>
+              {CARDS.map((x, i) => (
+                <i key={x.id} className={i === cardIdx ? "on" : ""} />
+              ))}
+            </div>
+            <div className="actions two">
+              <button className="ghost" onClick={() => startOrder(undefined)}>
+                {t.free}
+              </button>
+              <button className="primary" onClick={() => startOrder(c.id)}>
+                {t.useCard}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {phase === "order" && (
+          <section className="orderSec">
+            <div className="secHead">
+              <h2>{t.orderTitle}</h2>
+              <p>{remixOf ? t.remixing(remixOf.number) : card ? cardById(card)?.[lang].name : ""}</p>
+            </div>
+            <label className="orderBox">
+              <textarea
+                value={order}
+                maxLength={200}
+                rows={4}
+                placeholder={t.orderPlaceholder}
+                onChange={(e) => setOrder(e.target.value)}
+                autoFocus
+              />
+              <span className="len">{order.length} / 200</span>
+            </label>
+            <p className="note">{t.orderNote}</p>
+            {card && !remixOf && <p className="note hintLine">{cardById(card)?.[lang].hint}</p>}
+            <div className="foot">
+            <div className="actions two">
+              <button className="ghost" onClick={() => setPhase(remixOf ? "guide" : "deck")}>
+                {t.back}
+              </button>
+              <button className="primary" disabled={order.trim().length < 4} onClick={submit}>
+                {t.submit}
+              </button>
+            </div>
+            </div>
+          </section>
+        )}
+
+        {(phase === "work" || phase === "verdict") && (
+          <section className="verdict">
+            <Plate src={run.src} alt={title ?? ""} pending={!run.src && !run.error}>
+              {run.judged && <Stamp miss={miss} t={t} />}
+            </Plate>
+
+            <div className="label">
+              <h2>{title ?? (run.error ? "" : "…")}</h2>
+              <p className="ordered">“{order.replace(/\s+/g, " ").trim()}”</p>
+            </div>
+
+            {run.error ? (
+              <p className="error">{err(run.error)}</p>
+            ) : !run.judged ? (
+              <div className="steps">
+                <Step on={!!run.conditions} active label={t.stepRead} />
+                <Step on={!!run.src} active={!!run.conditions} label={t.stepDraw} />
+                <Step on={false} active={!!run.src} label={t.stepInspect} />
+                {run.conditions && (
+                  <div className="willCheck">
+                    <span>{t.willCheck}</span>
+                    <ol>
+                      {run.conditions.map((x, i) => (
+                        <li key={i}>{lang === "ja" ? x.ja : x.en}</li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <p className="missLine">
+                  <b>{t.missOf(miss, conditions.length)}</b>
+                  {added === null && <span>{t.disagree}</span>}
+                </p>
+                <Checks conditions={conditions} lang={lang} t={t} onFlip={added === null ? flip : undefined} />
+              </>
+            )}
+
+            <div className="foot">
+              {added !== null ? (
+                <>
+                  <p className="added">{t.added(added)}</p>
+                  <div className="actions two">
+                    <button className="ghost" onClick={() => setPhase("deck")}>
+                      {t.again}
+                    </button>
+                    <button className="primary" onClick={() => { setOpenId(run.id); setPhase("guide"); }}>
+                      {t.seeGuide}
+                    </button>
+                  </div>
+                </>
+              ) : run.judged ? (
+                <>
+                  {pubError && <p className="error small">{err(pubError)}</p>}
+                  {miss > 0 && run.storable === false && <p className="note small">{t.offlineNote}</p>}
+                  <div className="actions two">
+                    <button className="ghost" onClick={() => setPhase("order")}>
+                      {miss > 0 ? t.edit : t.back}
+                    </button>
+                    {miss > 0 ? (
+                      <button className="primary" disabled={!run.storable || busy} onClick={doPublish}>
+                        {busy ? t.publishing : t.publish}
+                      </button>
+                    ) : (
+                      <button className="primary" onClick={() => setPhase("order")}>
+                        {t.stranger}
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : run.error ? (
+                <div className="actions two">
+                  <button className="ghost" onClick={() => setPhase("deck")}>
+                    {t.back}
+                  </button>
+                  <button className="primary" onClick={() => setPhase("order")}>
+                    {t.edit}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </section>
+        )}
+
+        {phase === "guide" && (
+          <Guide lang={lang} t={t} openId={openId} onOpen={setOpenId} onRemix={remix} onHunt={() => setPhase("deck")} />
+        )}
+      </main>
+
+      {about && (
+        <div className="about" role="dialog" aria-modal="true">
+          <div className="aboutInner">
+            <header>
+              <h2>{t.about}</h2>
+              <button onClick={() => setAbout(false)} aria-label={t.close}>
+                ×
+              </button>
+            </header>
+            <h3>{t.aboutTitle}</h3>
+            {t.aboutBody.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+            <p className="credits">{t.credits}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Step({ on, active, label }: { on: boolean; active?: boolean; label: string }) {
+  return (
+    <p className={`step ${on ? "on" : active ? "active" : ""}`}>
+      <i aria-hidden>{on ? "✓" : ""}</i>
+      {label}
+      {!on && active ? "…" : ""}
+    </p>
+  );
+}
+
