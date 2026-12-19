@@ -160,7 +160,7 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
             {t.older} ›
           </button>
           <button className="primary" onClick={onHunt}>
-            {t.hunt}
+            {t.huntShort}
           </button>
         </div>
       </div>

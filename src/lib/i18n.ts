@@ -12,6 +12,7 @@ const en = {
   lead: "Image generators draw what they have seen most. Order something they have rarely seen, and catch the picture they get wrong.",
   collected: (n: number) => (n === 1 ? "1 specimen collected" : `${n} specimens collected`),
   hunt: "Go hunting",
+  huntShort: "Hunt",
   guide: "Field guide",
 
   deckTitle: "Pick a weakness",
@@ -24,7 +25,7 @@ const en = {
   orderTitle: "Your order",
   orderNote: "Change the example. The rarer the picture, the likelier the miss.",
   orderPlaceholder: "Describe a picture in one sentence…",
-  submit: "Order the picture",
+  submit: "Order it",
   remixing: (n: number) => `Remix of No. ${pad(n)}`,
 
   stepRead: "Reading the order",
@@ -38,10 +39,10 @@ const en = {
   judge: "Inspector",
   you: "You",
   disagree: "Tap a line if you disagree with the inspector.",
-  publish: "Add to the field guide",
+  publish: "Add to guide",
   publishing: "Adding…",
   stranger: "Make it stranger",
-  edit: "Edit the order",
+  edit: "Edit order",
   offlineNote: "The field guide is offline, so this picture cannot be kept.",
   added: (n: number) => `Added as specimen No. ${pad(n)}`,
   again: "Hunt again",
@@ -96,6 +97,7 @@ const ja: typeof en = {
   lead: "画像生成AIは、見たことの多いものを描く。見たことの少ないものを注文して、描き損じた一枚を捕まえよう。",
   collected: (n: number) => `採集された標本 ${n} 点`,
   hunt: "採集に行く",
+  huntShort: "採集",
   guide: "図鑑を見る",
 
   deckTitle: "弱点を選ぶ",
