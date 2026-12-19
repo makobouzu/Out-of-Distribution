@@ -7,7 +7,7 @@ import { dict } from "@/lib/i18n";
 import type { Condition, Lang } from "@/lib/types";
 import { missCount } from "@/lib/types";
 import Guide from "./Guide";
-import { Checks, Plate, Stamp } from "./parts";
+import { Checks, Desk, Plate, Stamp } from "./parts";
 
 type Phase = "intro" | "deck" | "order" | "work" | "verdict" | "guide";
 type Run = {
@@ -152,24 +152,30 @@ export default function App() {
   const title = lang === "ja" ? run.titleJa : run.titleEn;
   const c = CARDS[cardIdx];
 
+  const tool =
+    phase === "intro" ? "Shell Tool" : phase === "deck" ? "Card Tool" : phase === "order" ? "Order Tool" : phase === "guide" ? "Field Guide" : "Graphics Tool";
+
   return (
     <div className="app">
-      <header className="top">
-        <button className="brand" onClick={() => setPhase("intro")}>
-          Out of Distribution
-        </button>
-        <nav>
-          <button onClick={() => setLang(lang === "en" ? "ja" : "en")} lang={lang === "en" ? "ja" : "en"}>
-            {t.lang}
-          </button>
-          <button onClick={() => setAbout(true)}>{t.about}</button>
-        </nav>
-      </header>
+      <Desk count={count} />
 
+      <div className="win main">
+        <header className="titlebar">
+          <button className="brand" onClick={() => setPhase("intro")}>
+            {tool} 1.1
+          </button>
+          <nav>
+            <button onClick={() => setLang(lang === "en" ? "ja" : "en")} lang={lang === "en" ? "ja" : "en"}>
+              {t.lang}
+            </button>
+            <button onClick={() => setAbout(true)}>{t.about}</button>
+          </nav>
+        </header>
       <main className={`stage ${phase}`}>
         {phase === "intro" && (
           <section className="intro">
             <div className="introMain">
+              <p className="prompt">ood% cat README</p>
               <p className="kicker">{t.subtitle}</p>
               <h1>
                 Out of
@@ -178,6 +184,9 @@ export default function App() {
               </h1>
               <p className="lead">{t.lead}</p>
               {count !== null && <p className="count">{t.collected(count)}</p>}
+              <p className="prompt">
+                ood% <i className="cursor" aria-hidden />
+              </p>
             </div>
             <div className="actions two">
               <button className="ghost" onClick={() => setPhase("guide")}>
@@ -349,21 +358,34 @@ export default function App() {
           <Guide lang={lang} t={t} openId={openId} onOpen={setOpenId} onRemix={remix} onHunt={() => setPhase("deck")} />
         )}
       </main>
+      </div>
 
       {about && (
-        <div className="about" role="dialog" aria-modal="true">
-          <div className="aboutInner">
-            <header>
-              <h2>{t.about}</h2>
-              <button onClick={() => setAbout(false)} aria-label={t.close}>
-                ×
-              </button>
-            </header>
-            <h3>{t.aboutTitle}</h3>
+        <div className="win about" role="dialog" aria-modal="true">
+          <header className="titlebar">
+            <span>Shell Tool 1.1</span>
+            <nav>
+              <button onClick={() => setAbout(false)}>{t.close}</button>
+            </nav>
+          </header>
+          <div className="man">
+            <p className="prompt">ood% man ood</p>
+            <p className="manHead">
+              <span>OOD(1)</span>
+              <span>{t.aboutTitle}</span>
+            </p>
+            <h3>NAME</h3>
+            <p className="ind">
+              <mark>ood</mark> — {t.subtitle}
+            </p>
+            <h3>DESCRIPTION</h3>
             {t.aboutBody.map((p, i) => (
-              <p key={i}>{p}</p>
+              <p key={i} className="ind">
+                {p}
+              </p>
             ))}
-            <p className="credits">{t.credits}</p>
+            <h3>AUTHOR</h3>
+            <p className="ind">{t.credits}</p>
           </div>
         </div>
       )}
@@ -372,12 +394,11 @@ export default function App() {
 }
 
 function Step({ on, active, label }: { on: boolean; active?: boolean; label: string }) {
+  if (!on && !active) return null;
   return (
-    <p className={`step ${on ? "on" : active ? "active" : ""}`}>
-      <i aria-hidden>{on ? "✓" : ""}</i>
-      {label}
-      {!on && active ? "…" : ""}
+    <p className={`step ${on ? "on" : "active"}`}>
+      <span>&gt; {label} ...</span>
+      {on ? <b> done</b> : <i className="cursor" aria-hidden />}
     </p>
   );
 }
-

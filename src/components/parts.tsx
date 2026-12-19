@@ -1,6 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { CARDS } from "@/lib/cards";
+import Dither from "./Dither";
 import type { Dict } from "@/lib/i18n";
 import type { Condition, Lang } from "@/lib/types";
 import { verdict } from "@/lib/types";
@@ -10,7 +12,7 @@ export function Plate({ src, alt, pending, children }: { src?: string; alt: stri
   return (
     <figure className={`plate ${pending ? "pending" : ""}`}>
       <div className="plateIn">
-        {src ? <img src={src} alt={alt} decoding="async" /> : <span className="blank" aria-hidden />}
+        {src ? <Dither src={src} alt={alt} /> : <span className="blank" aria-hidden />}
         {children}
       </div>
     </figure>
@@ -66,5 +68,43 @@ export function Checks({
         );
       })}
     </ol>
+  );
+}
+
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const p2 = (n: number) => String(n).padStart(2, "0");
+
+/** The desktop behind the main window: a console log and a clock, as on an old workstation. */
+export function Desk({ count }: { count: number | null }) {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const clock = now
+    ? `${DAYS[now.getDay()]} ${MONTHS[now.getMonth()]} ${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())} ${now.getFullYear()}`
+    : "";
+  return (
+    <div className="desk" aria-hidden>
+      <div className="win console">
+        <div className="titlebar">
+          <span>Shell Tool 1.1</span>
+        </div>
+        <pre>{`ood% dmesg
+Out of Distribution Release 1.1 (GENERIC)
+Copyright (c) 2026 Makoto Amano
+cards = ${CARDS.length} weaknesses
+specimens = ${count ?? "-"}
+ood% `}</pre>
+      </div>
+      <div className="win clock">
+        <div className="titlebar">
+          <span>Clock Tool 1.1</span>
+        </div>
+        <pre>{clock}</pre>
+      </div>
+    </div>
   );
 }

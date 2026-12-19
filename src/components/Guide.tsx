@@ -5,6 +5,7 @@ import { getOne, imgSrc, listPage, report, type Page } from "@/lib/client";
 import { cardById } from "@/lib/cards";
 import { type Dict, pad } from "@/lib/i18n";
 import type { Lang, Specimen } from "@/lib/types";
+import Dither from "./Dither";
 import { Checks, Plate } from "./parts";
 
 type Props = {
@@ -131,7 +132,9 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
         <div className="grid">
           {items.map((s) => (
             <button key={s.id} className="tile" onClick={() => onOpen(s.id)}>
-              <img src={imgSrc(s.id)} alt={lang === "ja" ? s.titleJa : s.titleEn} loading="lazy" decoding="async" />
+              <span className="tileImg">
+                <Dither src={imgSrc(s.id)} alt={lang === "ja" ? s.titleJa : s.titleEn} toggle={false} />
+              </span>
               <span className="tileLabel">
                 <b>No. {pad(s.number)}</b>
                 <span>{lang === "ja" ? s.titleJa : s.titleEn}</span>

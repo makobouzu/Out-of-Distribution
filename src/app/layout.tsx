@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Noto_Serif_JP, Source_Serif_4 } from "next/font/google";
+import { BIZ_UDGothic, Courier_Prime } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/i18n";
 import "./globals.css";
 
-// A natural-history catalogue: a book serif for labels and text, a typewriter-like mono for numbers and metadata.
+// A monochrome workstation screen: one typewriter-style monospace (Courier Prime) and, for Japanese, BIZ UDGothic.
 // Self-hosted at build time by next/font.
-const serif = Source_Serif_4({ subsets: ["latin"], weight: ["400", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
-const serifJa = Noto_Serif_JP({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-serif-ja", display: "swap", preload: false });
+const mono = Courier_Prime({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono", display: "swap" });
+const ja = BIZ_UDGothic({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-ja", display: "swap", preload: false });
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -28,12 +27,12 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#eeebe3",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${mono.variable} ${serifJa.variable}`}>
+    <html lang="en" className={`${mono.variable} ${ja.variable}`}>
       <body>{children}</body>
     </html>
   );
