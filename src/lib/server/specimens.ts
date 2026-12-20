@@ -18,6 +18,7 @@ export function toPublic(d: Record<string, unknown>): Specimen | null {
       human: typeof c.human === "boolean" ? c.human : undefined,
       noteEn: c.noteEn,
       noteJa: c.noteJa,
+      added: c.added === true ? true : undefined,
     })),
     miss: Number(d.miss ?? 0),
     model: String(d.model ?? ""),

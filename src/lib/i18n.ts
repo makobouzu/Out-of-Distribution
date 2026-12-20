@@ -57,6 +57,11 @@ const en = {
   drawnBy: "Drawn by",
   inspectedBy: "Inspected by",
   disputed: "you overruled the inspector",
+  addLine: "+ Add something it got wrong",
+  addPlaceholder: "e.g. The mouse has no tail.",
+  addOk: "Add",
+  addedBy: "added by a visitor · tap to remove",
+  addedByShown: "added by a visitor",
   remix: "Remix",
 
   errors: {
@@ -115,7 +120,7 @@ const ja: typeof en = {
   stepInspect: "検品しています",
   willCheck: "検品する項目:",
 
-  missed: "分布の外",
+  missed: "描き損じ",
   drawn: "注文どおり描かれた",
   missOf: (m: number, n: number) => `${n} 項目中 ${m} 項目が外れ`,
   judge: "検品AI",
@@ -139,6 +144,11 @@ const ja: typeof en = {
   drawnBy: "描いたAI",
   inspectedBy: "検品したAI",
   disputed: "あなたが判定を覆した",
+  addLine: "+ 外れている点を自分で足す",
+  addPlaceholder: "例:ネズミにしっぽがない。",
+  addOk: "追加",
+  addedBy: "あなたが追加 · タップで削除",
+  addedByShown: "見た人が追加",
   remix: "リミックス",
 
   errors: {

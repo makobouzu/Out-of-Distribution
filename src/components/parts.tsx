@@ -35,11 +35,12 @@ export function Checks({
   t: Dict;
   onFlip?: (i: number) => void;
 }) {
+  // added lines: tapping removes them while the verdict is still open
   return (
     <ol className="checks">
       {conditions.map((c, i) => {
         const ok = verdict(c);
-        const overruled = typeof c.human === "boolean" && c.human !== c.judge;
+        const overruled = !c.added && typeof c.human === "boolean" && c.human !== c.judge;
         const body = (
           <>
             <span className={`mark ${ok ? "ok" : "ng"}`} aria-label={ok ? "met" : "missed"}>
@@ -48,7 +49,9 @@ export function Checks({
             <span className="what">
               <span className="cond">{lang === "ja" ? c.ja : c.en}</span>
               <span className="noteLine">
-                {overruled
+                {c.added
+                  ? onFlip ? t.addedBy : t.addedByShown
+                  : overruled
                   ? `${t.judge}: ${c.judge ? "○" : "×"} · ${t.disputed}`
                   : (lang === "ja" ? c.noteJa : c.noteEn) || ""}
               </span>
@@ -56,7 +59,7 @@ export function Checks({
           </>
         );
         return (
-          <li key={i} className={overruled ? "overruled" : ""}>
+          <li key={i} className={overruled ? "overruled" : c.added ? "addedLine" : ""}>
             {onFlip ? (
               <button type="button" onClick={() => onFlip(i)}>
                 {body}

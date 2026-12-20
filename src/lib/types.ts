@@ -10,6 +10,8 @@ export type Condition = {
   noteJa?: string;
   /** The viewer's verdict, if they disagreed with the inspector. */
   human?: boolean;
+  /** Added by the viewer: something the inspector did not check and the picture got wrong. */
+  added?: boolean;
 };
 
 /** A published entry in the field guide. */

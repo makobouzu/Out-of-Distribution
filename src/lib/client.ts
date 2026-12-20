@@ -35,11 +35,11 @@ export async function hunt(body: { order: string; card?: string; remixOf?: strin
   if (!ended) onEvent({ type: "error", code: "default" });
 }
 
-export async function publish(id: string, claim: string, human: (boolean | null)[]) {
+export async function publish(id: string, claim: string, human: (boolean | null)[], extra: string[] = []) {
   const res = await fetch("/api/publish", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id, claim, human }),
+    body: JSON.stringify({ id, claim, human, extra }),
   });
   const j = (await res.json().catch(() => ({}))) as { number?: number; error?: string };
   if (!res.ok || typeof j.number !== "number") throw new Error(j.error ?? "default");

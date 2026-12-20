@@ -133,7 +133,7 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 :lang(ja) .hintLine::before { content: "ヒント:"; }
 
 /* ---------------------------------------------------------------- plate: the graphics pane */
-.plate { margin: 0 auto; flex: none; width: min(100%, var(--plate, 40dvh)); padding: 0; border: 2px solid var(--ink); background: var(--paper); }
+.plate { margin: 0 auto; flex: none; width: min(100%, max(128px, calc(var(--plate, 40dvh) - var(--less, 0px)))); padding: 0; border: 2px solid var(--ink); background: var(--paper); }
 .plateIn { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--paper); }
 .dither { position: absolute; inset: 0; cursor: zoom-in; }
 .dither canvas, .dither img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
@@ -170,7 +170,13 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .missLine b { font-size: 12px; background: var(--ink); color: var(--paper); padding: 0 8px; white-space: nowrap; line-height: 16px; }
 .missLine span { font-size: 12px; text-align: right; line-height: 16px; }
 
-.checks { list-style: none; margin: 0; padding: 0; min-height: 0; overflow: hidden; display: grid; align-content: start; }
+.checkScroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; }
+.addedLine .cond { font-style: italic; }
+.addLine { flex: none; display: block; width: 100%; padding: 8px 0; font-size: 12px; line-height: 16px; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
+.addForm { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; }
+.addForm input { height: 40px; padding: 0 8px; border: 2px solid var(--ink); font: inherit; font-size: 16px; background: var(--paper); min-width: 0; }
+.addForm .primary { min-height: 40px; padding: 0 16px; }
 .checks li { border-bottom: 1px dotted var(--ink); }
 .checks li > button, .checks li > div { width: 100%; display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 8px; padding: 8px 0; align-items: start; }
 .checks li > button:active { background: var(--ink); color: var(--paper); }

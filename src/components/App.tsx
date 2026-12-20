@@ -1,5 +1,7 @@
 "use client";
 
+import type React from "react";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CARDS, cardById } from "@/lib/cards";
 import { hunt, listPage, publish } from "@/lib/client";
@@ -41,6 +43,9 @@ export default function App() {
   const [human, setHuman] = useState<(boolean | null)[]>([]);
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState<number | null>(null);
+  const [extra, setExtra] = useState<string[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [draftLine, setDraftLine] = useState("");
   const [pubError, setPubError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const [openId, setOpenId] = useState<string | undefined>();
@@ -92,6 +97,8 @@ export default function App() {
     abort.current = ac;
     setRun({});
     setHuman([]);
+    setExtra([]);
+    setAdding(false);
     setAdded(null);
     setPubError(null);
     setPhase("work");
@@ -115,13 +122,16 @@ export default function App() {
     }
   };
 
-  const conditions: Condition[] = (run.conditions ?? []).map((c, i) =>
-    human[i] === null || human[i] === undefined ? c : { ...c, human: human[i] as boolean },
-  );
+  const base = run.conditions ?? [];
+  const conditions: Condition[] = [
+    ...base.map((c, i) => (human[i] === null || human[i] === undefined ? c : { ...c, human: human[i] as boolean })),
+    ...extra.map((x) => ({ en: x, ja: x, judge: true, human: false, added: true })),
+  ];
   const miss = run.judged ? missCount(conditions) : 0;
 
   const flip = (i: number) => {
     if (added !== null) return;
+    if (i >= base.length) return setExtra((xs) => xs.filter((_, j) => j !== i - base.length));
     setHuman((h) => {
       const next = [...h];
       const c = run.conditions?.[i];
@@ -138,7 +148,7 @@ export default function App() {
     setBusy(true);
     setPubError(null);
     try {
-      const n = await publish(run.id, run.claim, human);
+      const n = await publish(run.id, run.claim, human, extra);
       setAdded(n);
       setCount((c) => Math.max(c ?? 0, n));
     } catch (e) {
@@ -283,7 +293,7 @@ export default function App() {
         )}
 
         {(phase === "work" || phase === "verdict") && (
-          <section className="verdict">
+          <section className="verdict" style={{ "--less": `${Math.max(0, Math.min(3, conditions.length) - 2) * 56}px` } as React.CSSProperties}>
             <Plate src={run.src} alt={title ?? ""} pending={!run.src && !run.error}>
               {run.judged && <Stamp miss={miss} t={t} />}
             </Plate>
@@ -317,7 +327,29 @@ export default function App() {
                   <b>{t.missOf(miss, conditions.length)}</b>
                   {added === null && <span>{t.disagree}</span>}
                 </p>
-                <Checks conditions={conditions} lang={lang} t={t} onFlip={added === null ? flip : undefined} />
+                <div className="checkScroll">
+                  <Checks conditions={conditions} lang={lang} t={t} onFlip={added === null ? flip : undefined} />
+                </div>
+                {added === null && run.storable !== false && extra.length < 3 &&
+                  (adding ? (
+                    <form
+                      className="addForm"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const v = draftLine.replace(/\s+/g, " ").trim().slice(0, 80);
+                        if (v) setExtra((xs) => [...xs, v]);
+                        setDraftLine("");
+                        setAdding(false);
+                      }}
+                    >
+                      <input value={draftLine} maxLength={80} placeholder={t.addPlaceholder} onChange={(e) => setDraftLine(e.target.value)} autoFocus />
+                      <button type="submit" className="primary">{t.addOk}</button>
+                    </form>
+                  ) : (
+                    <button type="button" className="addLine" onClick={() => setAdding(true)}>
+                      {t.addLine}
+                    </button>
+                  ))}
               </>
             )}
 

@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (!dbEnabled()) return json({ error: "offline" }, 503);
   if (rateLimited(`pub:${clientIp(req)}`, 10, 10 * 60 * 1000)) return json({ error: "slow_down" }, 429);
 
-  let body: { id?: unknown; claim?: unknown; human?: unknown };
+  let body: { id?: unknown; claim?: unknown; human?: unknown; extra?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -38,6 +38,13 @@ export async function POST(req: Request) {
     const h = human[i];
     return typeof h === "boolean" && h !== c.judge ? { ...c, human: h } : { ...c, human: undefined };
   });
+  // Up to 3 lines the visitor added: things the picture got wrong that the inspector did not check.
+  const extra = (Array.isArray(body.extra) ? body.extra : [])
+    .filter((x): x is string => typeof x === "string")
+    .map((x) => x.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80))
+    .filter(Boolean)
+    .slice(0, 3);
+  for (const x of extra) conditions.push({ en: x, ja: x, judge: true, human: false, added: true });
   const miss = missCount(conditions);
   if (miss < 1) return json({ error: "drawn" }, 400);
 

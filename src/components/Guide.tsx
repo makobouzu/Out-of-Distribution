@@ -1,5 +1,7 @@
 "use client";
 
+import type React from "react";
+
 import { useEffect, useState } from "react";
 import { getOne, imgSrc, listPage, type Page } from "@/lib/client";
 import { cardById } from "@/lib/cards";
@@ -58,7 +60,7 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
     const date = detail.createdAt.slice(0, 10);
     const card = cardById(detail.card);
     return (
-      <section className="detail">
+      <section className="detail" style={{ "--less": `${Math.max(0, Math.min(3, detail.conditions.length) - 2) * 56}px` } as React.CSSProperties}>
         <Plate src={imgSrc(detail.id)} alt={title} />
         <div className="label">
           <p className="no">
@@ -68,7 +70,9 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
           <h2>{title}</h2>
           <p className="ordered">“{detail.order}”</p>
         </div>
-        <Checks conditions={detail.conditions} lang={lang} t={t} />
+        <div className="checkScroll">
+          <Checks conditions={detail.conditions} lang={lang} t={t} />
+        </div>
         <dl className="meta">
           <div>
             <dt>{t.drawnBy}</dt>
