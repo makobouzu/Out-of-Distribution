@@ -24,7 +24,7 @@ export async function GET(req: Request) {
   const before = Number(new URL(req.url).searchParams.get("before"));
   try {
     const rows = await listDesc("specimens", "number", PAGE + 1, Number.isFinite(before) && before > 0 ? before : undefined);
-    const items = rows.slice(0, PAGE).map((d) => ({
+    const items = (rows as Record<string, unknown>[]).slice(0, PAGE).map((d) => ({
       id: String(d.id),
       number: Number(d.number),
       order: String(d.order ?? ""),
