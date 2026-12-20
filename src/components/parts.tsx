@@ -168,14 +168,23 @@ function DeskWin({ cls, title, children }: { cls: string; title: string; childre
   const [off, setOff] = useState({ x: 0, y: 0 });
   const [z, setZ] = useState(0);
   // A new arrangement on every visit (not on every screen): each window is nudged by a random amount on the 8 px grid.
+  const el = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const wide = window.innerWidth >= 760;
+    const vw = window.innerWidth;
     const step = (r: number) => Math.round((Math.random() * 2 - 1) * (r / 8)) * 8;
-    setOff({ x: step(wide ? 96 : 48), y: step(wide ? 72 : 56) });
+    if (vw >= 760 || /console|clock/.test(cls) || !el.current) return setOff({ x: step(vw >= 760 ? 96 : 48), y: step(vw >= 760 ? 72 : 56) });
+    // On phones the lower windows peek out from behind the main window on either side, chosen at random:
+    // the strip between the screen edge and the main window (32 px) shows a different part of it each time.
+    const r = el.current.getBoundingClientRect();
+    const k = Math.round((Math.random() * 64) / 8) * 8; // how far the window reaches in behind the main window
+    const right = Math.random() < 0.5;
+    const target = right ? vw - 32 - k : 32 + k - r.width;
+    setOff({ x: Math.round((target - r.left) / 2) * 2, y: step(64) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const drag = useRef<{ id: number; sx: number; sy: number; ox: number; oy: number } | null>(null);
   return (
-    <div className={`win ${cls}`} style={{ translate: `${off.x}px ${off.y}px`, zIndex: z || undefined }}>
+    <div ref={el} className={`win ${cls}`} style={{ translate: `${off.x}px ${off.y}px`, zIndex: z || undefined }}>
       <div
         className="titlebar grab"
         onPointerDown={(e) => {
