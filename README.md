@@ -14,7 +14,7 @@ Makoto Amano, 2026
 
 ## 構成
 
-- Next.js 16 (App Router) / React 19 / TypeScript。追加の依存パッケージなし
+- Next.js 16 (App Router) / React 19 / TypeScript。追加の依存パッケージは sharp(画像の再エンコード)のみ
 - 画像生成・検品:Vercel AI Gateway(サーバー側のみ)
   - 描画 `IMAGE_MODEL`(既定 `bfl/flux-3-image-klein`、768×768 JPEG、1枚約 $0.008)
   - 注文の読解・安全確認・検品 `JUDGE_MODEL`(既定 `google/gemini-3-flash`、1回あたり約 $0.002)
