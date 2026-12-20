@@ -326,10 +326,35 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .adminGrid span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
 .adminGrid button { min-height: 32px; border-radius: 8px; font-size: 12px; }
 .adminMore { display: block; margin: 0 auto 16px; width: 160px; }
-.adminLimits { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 16px; border-bottom: 2px solid var(--ink); font-size: 12px; line-height: 16px; }
-.adminLimits > b { flex: 1 0 100%; }
-.adminLimits label { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.adminLimits label span { width: 128px; }
-.adminLimits input { width: 72px; height: 32px; padding: 0 8px; border: 2px solid var(--ink); font: inherit; background: var(--paper); }
-.adminLimits .ghost { min-height: 32px; padding: 0 16px; border-radius: 8px; font-size: 12px; }
-@media (max-width: 559px) { 
+.adminTabs { display: flex; gap: 0; border-bottom: 2px solid var(--ink); }
+.adminTabs button { padding: 8px 16px; font-size: 12px; line-height: 16px; border-right: 1px solid var(--ink); }
+.adminTabs button.on { background: var(--ink); color: var(--paper); }
+.adminCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 16px; border-bottom: 2px solid var(--ink); }
+.adminCard { padding: 8px 16px 16px; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.adminCard h2 { font-size: 12px; font-weight: 700; line-height: 16px; margin: 8px 0; }
+.adminCard p { font-size: 12px; line-height: 24px; }
+.adminCard b { font-size: 16px; }
+.adminHistory { padding: 16px; }
+.adminHistory h2 { font-size: 12px; font-weight: 700; line-height: 16px; margin-bottom: 8px; }
+.adminHistory details { border: 2px solid var(--ink); margin-bottom: 8px; }
+.adminHistory summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; padding: 8px; cursor: pointer; font-size: 12px; line-height: 16px; list-style: none; }
+.adminHistory summary::-webkit-details-marker { display: none; }
+.adminHistory summary::before { content: "▸"; }
+.adminHistory details[open] summary::before { content: "▾"; }
+.adminHistory details[open] summary { border-bottom: 1px dotted var(--ink); }
+.adminHistory .hDate { font-weight: 700; }
+.adminHistory .hModels { flex: 1; opacity: 0.8; }
+.adminHistory table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 16px; }
+.adminHistory th, .adminHistory td { padding: 4px 8px; text-align: left; white-space: nowrap; border-bottom: 1px dotted var(--ink); }
+.adminHistory small { opacity: 0.7; }
+.adminCost { padding: 16px; }
+.adminCost h2 { font-size: 12px; font-weight: 700; line-height: 16px; margin-bottom: 8px; }
+.adminTableWrap { overflow-x: auto; }
+.adminCost table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 16px; }
+.adminCost th, .adminCost td { padding: 8px; text-align: left; vertical-align: top; border-bottom: 1px dotted var(--ink); white-space: nowrap; }
+.adminCost thead th { border-bottom: 2px solid var(--ink); }
+.adminCost tfoot td, .adminCost tfoot th { border-bottom: 0; font-weight: 700; }
+.adminCost td small, .adminCost th small { display: block; font-weight: 400; }
+.adminCost input { width: 72px; height: 32px; padding: 0 8px; border: 2px solid var(--ink); font: inherit; font-size: 16px; background: var(--paper); }
+.adminCost .ghost { min-height: 32px; padding: 0 16px; border-radius: 8px; font-size: 12px; }
+.adminNote { margin-top: 8px; font-size: 12px; line-height: 16px; }

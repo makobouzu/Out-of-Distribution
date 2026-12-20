@@ -119,6 +119,18 @@ export async function get(col: string, id: string): Promise<Record<string, unkno
   return d ? { id: idOf(d), ...decFields(d.fields ?? {}) } : null;
 }
 
+/** Several documents of one collection in one request; missing ones are left out of the result. */
+export async function getMany(col: string, ids: string[]): Promise<Record<string, Record<string, unknown>>> {
+  if (!ids.length) return {};
+  const rows = (await call(":batchGet", {
+    method: "POST",
+    body: JSON.stringify({ documents: ids.map((id) => `${root()}/${col}/${id}`) }),
+  })) as { found?: Doc }[] | null;
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const r of rows ?? []) if (r.found) out[idOf(r.found)] = decFields(r.found.fields ?? {});
+  return out;
+}
+
 /** Update the given fields. A field in `remove` is deleted. The document must exist. */
 export async function patch(col: string, id: string, data: Record<string, unknown>, remove: string[] = []) {
   const mask = [...Object.keys(data), ...remove].map((f) => `updateMask.fieldPaths=${encodeURIComponent(f)}`).join("&");

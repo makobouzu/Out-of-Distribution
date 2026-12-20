@@ -63,7 +63,14 @@ export async function withinDailyLimit(modelKey: string): Promise<"ok" | "closed
   const cap = limitFor(await modelLimits(), modelKey);
   if (dbEnabled()) {
     try {
-      const [all, mine] = await Promise.all([increment("counters", `day-${day}`, "n"), increment("counters", `day-${day}`, modelKey)]);
+      const month = day.slice(0, 6);
+      const [all, mine] = await Promise.all([
+        increment("counters", `day-${day}`, "n"),
+        increment("counters", `day-${day}`, modelKey),
+        // monthly totals, so the admin history stays cheap to read as it grows
+        increment("counters", `month-${month}`, "n").catch(() => 0),
+        increment("counters", `month-${month}`, modelKey).catch(() => 0),
+      ]);
       return all > DAILY_LIMIT ? "closed" : mine > cap ? "model" : "ok";
     } catch (e) {
       console.error("daily counter", e);

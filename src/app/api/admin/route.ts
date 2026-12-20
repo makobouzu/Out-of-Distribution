@@ -1,8 +1,9 @@
-import { dbEnabled, get, listDesc, patch, upsert } from "@/lib/server/firestore";
+import { dbEnabled, get, getMany, listDesc, patch, upsert } from "@/lib/server/firestore";
 import { adminHeaders, checkAdmin } from "@/lib/server/admin";
 import { sameOrigin } from "@/lib/server/guard";
 import { LISTED_FIELDS, MODELS, TEXT_USD, modelById } from "@/lib/models";
 import { credits } from "@/lib/server/gateway";
+import { usdJpy } from "@/lib/server/fx";
 import { limitFor, modelLimits, today } from "@/lib/server/guard";
 
 export const runtime = "nodejs";
@@ -36,12 +37,44 @@ export async function GET(req: Request) {
       publishedAt: String(d.publishedAt ?? ""),
     }));
     if (before) return out({ items, more: rows.length > PAGE });
-    const [limits, day, all, credit] = await Promise.all([
+    // history: the last 62 days one by one, and the last 24 months
+    const now = new Date(Date.now() + 9 * 3600_000);
+    const dayIds = Array.from({ length: 62 }, (_, i) => `day-${new Date(now.getTime() - i * 86400_000).toISOString().slice(0, 10).replace(/-/g, "")}`);
+    const monthIds = Array.from({ length: 24 }, (_, i) => {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+      return `month-${d.toISOString().slice(0, 7).replace("-", "")}`;
+    });
+    const [limits, day, all, credit, fx, days, months] = await Promise.all([
       modelLimits(true),
       get("counters", `day-${today()}`),
       get("counters", "models"),
       credits(req.headers.get("x-vercel-oidc-token")),
+      usdJpy(),
+      getMany("counters", dayIds),
+      getMany("counters", monthIds),
     ]);
+    // counts per model; days from before models could be chosen only hold a total, and those were all FLUX
+    const pick = (d: Record<string, unknown>) => {
+      const n = Number(d.n ?? 0);
+      const per: Record<string, number> = Object.fromEntries(MODELS.map((m) => [m.key, Number(d[m.key] ?? 0)]));
+      const rest = n - Object.values(per).reduce((a, b) => a + b, 0);
+      if (rest > 0) per.flux = (per.flux ?? 0) + rest;
+      return { n, ...per };
+    };
+    const dayRows = dayIds.filter((id) => days[id]).map((id) => ({ id: id.slice(4), ...pick(days[id]) }));
+    // a month is the larger of its own counter and the sum of its days (monthly counters started later)
+    const monthRows = monthIds
+      .map((id) => {
+        const ym = id.slice(6);
+        const fromDays = dayRows.filter((d) => d.id.startsWith(ym));
+        const sumDays: Record<string, number> = { n: 0 };
+        for (const d of fromDays) for (const [k, v] of Object.entries(d)) if (k !== "id") sumDays[k] = (sumDays[k] ?? 0) + Number(v);
+        const own = months[id] ? pick(months[id]) : { n: 0 };
+        const row = (own.n ?? 0) >= sumDays.n ? own : sumDays;
+        return { id: ym, ...row };
+      })
+      .filter((m) => Number(m.n) > 0);
+    const history = { days: dayRows, months: monthRows };
     const models = MODELS.map((m) => {
       const used = Number(day?.[m.key] ?? 0);
       const total = Number(all?.[`${m.key}_n`] ?? 0);
@@ -51,12 +84,12 @@ export async function GET(req: Request) {
         limit: limitFor(limits, m.key),
         used,
         total,
-        usd: m.usd,
+        usd: m.usd + TEXT_USD,
         todayUsd: used * (m.usd + TEXT_USD),
         totalUsd: total * (m.usd + TEXT_USD),
       };
     });
-    return out({ items, more: rows.length > PAGE, models, credit });
+    return out({ items, more: rows.length > PAGE, models, credit, fx, history });
   } catch (e) {
     console.error("admin list", e);
     return out({ error: "upstream" }, 502);
