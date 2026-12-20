@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
+  // native image library: every generated picture is re-encoded to a 768 px JPEG on the server
+  serverExternalPackages: ["sharp"],
   // Field-guide pictures: resized and cached at the edge (see imgSrc in src/lib/client.ts)
   images: {
     localPatterns: [{ pathname: "/api/img/**" }],

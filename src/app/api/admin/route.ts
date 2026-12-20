@@ -1,6 +1,8 @@
-import { dbEnabled, get, listDesc, patch } from "@/lib/server/firestore";
+import { dbEnabled, get, listDesc, patch, upsert } from "@/lib/server/firestore";
 import { adminHeaders, checkAdmin } from "@/lib/server/admin";
 import { sameOrigin } from "@/lib/server/guard";
+import { LISTED_FIELDS, MODELS, modelById } from "@/lib/models";
+import { limitFor, modelLimits, today } from "@/lib/server/guard";
 
 export const runtime = "nodejs";
 
@@ -32,7 +34,9 @@ export async function GET(req: Request) {
       hidden: d.hidden === true || typeof d.listed !== "number",
       publishedAt: String(d.publishedAt ?? ""),
     }));
-    return out({ items, more: rows.length > PAGE });
+    const [limits, day] = await Promise.all([modelLimits(true), get("counters", `day-${today()}`)]);
+    const models = MODELS.map((m) => ({ key: m.key, name: m.name, limit: limitFor(limits, m.key), used: Number(day?.[m.key] ?? 0) }));
+    return out({ items, more: rows.length > PAGE, models });
   } catch (e) {
     console.error("admin list", e);
     return out({ error: "upstream" }, 502);
@@ -45,17 +49,36 @@ export async function POST(req: Request) {
   const g = gate(req);
   if (g) return g;
   let id = "", hidden: boolean | null = null;
+  let limits: Record<string, number> | null = null;
   try {
-    const b = (await req.json()) as { id?: unknown; hidden?: unknown };
+    const b = (await req.json()) as { id?: unknown; hidden?: unknown; limits?: unknown };
+    if (b.limits && typeof b.limits === "object") {
+      limits = {};
+      for (const m of MODELS) {
+        const v = Number((b.limits as Record<string, unknown>)[m.key]);
+        if (Number.isInteger(v) && v >= 0 && v <= 1000) limits[m.key] = v;
+      }
+    }
     id = typeof b.id === "string" && /^[\w-]{6,20}$/.test(b.id) ? b.id : "";
     hidden = typeof b.hidden === "boolean" ? b.hidden : null;
   } catch {}
+  if (limits) {
+    try {
+      await upsert("settings", "limits", limits);
+      await modelLimits(true);
+      return out({ ok: true, limits });
+    } catch (e) {
+      console.error("admin limits", e);
+      return out({ error: "upstream" }, 502);
+    }
+  }
   if (!id || hidden === null) return out({ error: "bad_request" }, 400);
   try {
     const d = await get("specimens", id);
     if (!d || typeof d.number !== "number") return out({ error: "not_found" }, 404);
-    if (hidden) await patch("specimens", id, { hidden: true }, ["listed"]);
-    else await patch("specimens", id, { hidden: false, listed: d.number });
+    const m = modelById(d.model);
+    if (hidden) await patch("specimens", id, { hidden: true }, ["listed", ...LISTED_FIELDS]);
+    else await patch("specimens", id, { hidden: false, listed: d.number, ...(m ? { [`lm_${m.key}`]: d.number } : {}) });
     return out({ ok: true, hidden });
   } catch (e) {
     console.error("admin set", e);

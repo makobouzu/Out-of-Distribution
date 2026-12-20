@@ -3,6 +3,7 @@ import { missCount } from "@/lib/types";
 import { dbEnabled, get, increment, patch } from "@/lib/server/firestore";
 import { clientIp, hashClaim, json, rateLimited, sameOrigin } from "@/lib/server/guard";
 import { timingSafeEqual } from "node:crypto";
+import { modelById } from "@/lib/models";
 
 export const runtime = "nodejs";
 
@@ -49,7 +50,13 @@ export async function POST(req: Request) {
   if (miss < 1) return json({ error: "drawn" }, 400);
 
   const number = await increment("counters", "specimens", "n");
-  await patch("specimens", id, { conditions, miss, number, listed: number, publishedAt: new Date() }, ["expireAt"]);
+  const m = modelById(doc.model);
+  await patch(
+    "specimens",
+    id,
+    { conditions, miss, number, listed: number, ...(m ? { [`lm_${m.key}`]: number } : {}), publishedAt: new Date() },
+    ["expireAt"],
+  );
   await patch("images", id, {}, ["expireAt"]);
   return json({ number });
 }

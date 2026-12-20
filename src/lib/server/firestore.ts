@@ -128,6 +128,12 @@ export async function patch(col: string, id: string, data: Record<string, unknow
   });
 }
 
+/** Set the given fields, creating the document if needed. */
+export async function upsert(col: string, id: string, data: Record<string, unknown>) {
+  const mask = Object.keys(data).map((f) => `updateMask.fieldPaths=${encodeURIComponent(f)}`).join("&");
+  await call(`/${col}/${encodeURIComponent(id)}?${mask}`, { method: "PATCH", body: JSON.stringify({ fields: encFields(data) }) });
+}
+
 /** Atomically add `by` to a numeric field (creating the document if needed); returns the new value. */
 export async function increment(col: string, id: string, field: string, by = 1, mustExist = false): Promise<number> {
   const j = (await call(":commit", {

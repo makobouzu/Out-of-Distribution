@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { dbEnabled, increment } from "./firestore";
+import { dbEnabled, get, increment } from "./firestore";
 
 /** Requests must come from this site's own pages (blocks other sites from spending the image budget). */
 export function sameOrigin(req: Request) {
@@ -33,24 +33,49 @@ export function rateLimited(key: string, max: number, windowMs: number) {
 }
 
 const DAILY_LIMIT = parseInt(String(process.env.DAILY_LIMIT ?? "").replace(/\D/g, ""), 10) || 300;
-let localDay = "";
-let localCount = 0;
+// ---- daily limits ----------------------------------------------------------------------------------
+// The day runs on Japan time (resets at 00:00 JST). DAILY_LIMIT caps all models together; each model also has
+// its own cap, set on the admin page (Firestore settings/limits), DEFAULT_MODEL_LIMIT when not set.
+export const DEFAULT_MODEL_LIMIT = 10;
+export const today = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10).replace(/-/g, "");
 
-/** Counts one picture against today's limit (UTC). Returns false when the limit is reached. */
-export async function withinDailyLimit() {
-  const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+let limitsCache: { at: number; v: Record<string, number> } | null = null;
+export async function modelLimits(fresh = false): Promise<Record<string, number>> {
+  if (!fresh && limitsCache && Date.now() - limitsCache.at < 60_000) return limitsCache.v;
+  let v: Record<string, number> = {};
+  try {
+    const d = dbEnabled() ? await get("settings", "limits") : null;
+    if (d) v = Object.fromEntries(Object.entries(d).filter(([k, x]) => k !== "id" && typeof x === "number").map(([k, x]) => [k, x as number]));
+  } catch (e) {
+    console.error("limits", e);
+  }
+  limitsCache = { at: Date.now(), v };
+  return v;
+}
+export const limitFor = (limits: Record<string, number>, key: string) => (Number.isFinite(limits[key]) ? limits[key] : DEFAULT_MODEL_LIMIT);
+
+let localDay = "";
+const localCount: Record<string, number> = {};
+
+/** Counts one picture against today's limits. Returns "ok", "closed" (all models) or "model" (this model's cap). */
+export async function withinDailyLimit(modelKey: string): Promise<"ok" | "closed" | "model"> {
+  const day = today();
+  const cap = limitFor(await modelLimits(), modelKey);
   if (dbEnabled()) {
     try {
-      return (await increment("counters", `day-${day}`, "n")) <= DAILY_LIMIT;
+      const [all, mine] = await Promise.all([increment("counters", `day-${day}`, "n"), increment("counters", `day-${day}`, modelKey)]);
+      return all > DAILY_LIMIT ? "closed" : mine > cap ? "model" : "ok";
     } catch (e) {
       console.error("daily counter", e);
     }
   }
   if (day !== localDay) {
     localDay = day;
-    localCount = 0;
+    for (const k of Object.keys(localCount)) delete localCount[k];
   }
-  return ++localCount <= DAILY_LIMIT;
+  localCount.n = (localCount.n ?? 0) + 1;
+  localCount[modelKey] = (localCount[modelKey] ?? 0) + 1;
+  return localCount.n > DAILY_LIMIT ? "closed" : localCount[modelKey] > cap ? "model" : "ok";
 }
 
 export const newId = () => randomBytes(9).toString("base64url");

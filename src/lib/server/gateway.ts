@@ -1,11 +1,12 @@
+import sharp from "sharp";
 import type { Condition } from "../types";
+import type { ImageModel } from "../models";
 
 /**
  * Vercel AI Gateway (OpenAI-compatible REST).
  * Auth: AI_GATEWAY_API_KEY if set, otherwise the deployment's OIDC token (no key needed on Vercel).
  */
 const BASE = "https://ai-gateway.vercel.sh/v1";
-export const IMAGE_MODEL = (process.env.IMAGE_MODEL || "").trim() || "bfl/flux-3-image-klein";
 export const JUDGE_MODEL = (process.env.JUDGE_MODEL || "").trim() || "google/gemini-3-flash";
 
 export class GatewayError extends Error {
@@ -102,35 +103,66 @@ export async function plan(order: string, oidc: string | null): Promise<Plan> {
 
 // ---- 2. draw --------------------------------------------------------------
 
-export async function draw(prompt: string, oidc: string | null): Promise<{ b64: string; mime: string }> {
-  const j = (await post(
-    "/images/generations",
-    {
-      model: IMAGE_MODEL,
-      prompt,
-      n: 1,
-      size: "768x768",
-      response_format: "b64_json",
-      providerOptions: { blackForestLabs: { outputFormat: "jpeg" } },
-    },
-    oidc,
-    50_000,
-  )) as { data?: { b64_json?: string; url?: string }[] };
-  const img = j.data?.[0];
-  let b64 = img?.b64_json?.replace(/^data:[^,]+,/, "") ?? "";
-  if (!b64 && img?.url) {
-    if (img.url.startsWith("data:")) b64 = img.url.replace(/^data:[^,]+,/, "");
-    else {
-      const r = await fetch(img.url, { signal: AbortSignal.timeout(20_000) });
-      if (r.ok) b64 = Buffer.from(await r.arrayBuffer()).toString("base64");
+/** Draws with the chosen model. Gemini image models answer through chat completions; the others through /images/generations. */
+export async function draw(prompt: string, model: ImageModel, oidc: string | null): Promise<{ b64: string; mime: string }> {
+  let b64 = "";
+  let raw: unknown;
+  if (model.via === "chat") {
+    const j = (await post(
+      "/chat/completions",
+      {
+        model: model.id,
+        messages: [{ role: "user", content: `Generate one square image. Do not reply with text.\n\n${prompt}` }],
+        modalities: ["text", "image"],
+        providerOptions: { google: { imageConfig: { aspectRatio: "1:1" } } },
+      },
+      oidc,
+      60_000,
+    )) as { choices?: { message?: { images?: { image_url?: { url?: string } }[] } }[] };
+    raw = j;
+    b64 = (j.choices?.[0]?.message?.images?.[0]?.image_url?.url ?? "").replace(/^data:[^,]+,/, "");
+  } else {
+    const body: Record<string, unknown> =
+      model.key === "gpt"
+        ? { model: model.id, prompt, n: 1, size: "1024x1024", quality: "medium" }
+        : {
+            model: model.id,
+            prompt,
+            n: 1,
+            size: "768x768",
+            response_format: "b64_json",
+            providerOptions: { blackForestLabs: { outputFormat: "jpeg" } },
+          };
+    const j = (await post("/images/generations", body, oidc, 60_000)) as { data?: { b64_json?: string; url?: string }[] };
+    raw = j;
+    const img = j.data?.[0];
+    b64 = img?.b64_json?.replace(/^data:[^,]+,/, "") ?? "";
+    if (!b64 && img?.url) {
+      if (img.url.startsWith("data:")) b64 = img.url.replace(/^data:[^,]+,/, "");
+      else {
+        const r = await fetch(img.url, { signal: AbortSignal.timeout(20_000) });
+        if (r.ok) b64 = Buffer.from(await r.arrayBuffer()).toString("base64");
+      }
     }
   }
   if (!b64) {
-    console.error("draw: no image in response", JSON.stringify(j).slice(0, 400));
+    // a language model may answer with words only (e.g. it declined)
+    console.error("draw: no image in response", model.id, JSON.stringify(raw).replace(/data:[^"]{40,}/g, "data:…").slice(0, 400));
     throw new GatewayError("upstream");
   }
-  const mime = b64.startsWith("iVBOR") ? "image/png" : b64.startsWith("UklGR") ? "image/webp" : "image/jpeg";
-  return { b64, mime };
+  return normalise(b64);
+}
+
+/** Every picture is stored as a 768 px square JPEG: the same for every model, and small enough for one Firestore document. */
+async function normalise(b64: string): Promise<{ b64: string; mime: string }> {
+  try {
+    const out = await sharp(Buffer.from(b64, "base64")).resize(768, 768, { fit: "cover" }).jpeg({ quality: 85, mozjpeg: true }).toBuffer();
+    return { b64: out.toString("base64"), mime: "image/jpeg" };
+  } catch (e) {
+    console.error("draw: could not re-encode", e);
+    const mime = b64.startsWith("iVBOR") ? "image/png" : b64.startsWith("UklGR") ? "image/webp" : "image/jpeg";
+    return { b64, mime };
+  }
 }
 
 // ---- 3. inspect -----------------------------------------------------------

@@ -25,6 +25,11 @@ const en = {
   next: "Next card",
 
   orderTitle: "Your order",
+  orderTo: "Order from",
+  soldOut: "done for today",
+  drawnByModel: (m: string) => `drawn by ${m}`,
+  allModels: "All",
+  missRate: (miss: number, n: number) => (n ? `missed ${miss} of ${n}` : "no pictures yet"),
   orderNote: "Write your own order. The grey text is only an example. The rarer the picture, the likelier the miss.",
   orderPlaceholder: "Describe a picture in one sentence…",
   submit: "Order it",
@@ -72,6 +77,7 @@ const en = {
     busy: "The machines are busy. Try again in a moment.",
     slow_down: "Too many orders. Wait a few minutes.",
     closed_today: "Today’s supply of pictures has run out. Come back tomorrow.",
+    model_closed: "This model has drawn all it can for today. Try another model, or come back tomorrow.",
     bad_order: "Write between 4 and 200 characters.",
     no_gateway: "The image service is not connected.",
     no_credit: "The image service has no credit left for this model.",
@@ -84,15 +90,15 @@ const en = {
 
   aboutTitle: "Out of Distribution",
   toolCredits: [
-    ["Image generation", "bfl/flux-3-image-klein (Black Forest Labs)"],
-    ["Inspection", "google/gemini-3-flash (Google)"],
+    ["Image generation", "FLUX 3 Klein (Black Forest Labs)\nNano Banana 2 (Google)\nGPT Image 2 (OpenAI)"],
+    ["Inspection", "Gemini 3 Flash (Google)"],
     ["Image processing", "Atkinson dithering (after Bill Atkinson)"],
   ] as [string, string][],
   aboutBody: [
     "Image generation models can now render what a text prompt describes with remarkable accuracy. Yet some things remain beyond them: a clock showing 4:37, a glass filled to the brim, a hand with six fingers. Given a prompt that lies outside the distribution of their training data, they tend to output the typical image at the centre of that distribution rather than what was asked.",
     "Notably, errors appear not only within what is asked but also outside it. A physically self-evident relation, such as a person in a mirror wearing the same clothes as the person in front of it, is not guaranteed unless it is stated in words. The model can draw what it is told, but not what is taken for granted; in other words, it can only draw what has been explained.",
     "This work is a field guide for collecting those failures. The viewer writes an order, an image generation model draws it, and a separate vision-language model inspects the picture against each condition of the order. Pictures that fail a condition are registered as specimens, together with the model name and the date. Since the inspecting model can also be wrong, the viewer may overrule its verdict or add errors it overlooked.",
-    "The accumulated specimens are an attempt to describe, empirically, what generative AI is good at and what it is not. When models are updated and a former specimen comes to be drawn correctly, the record will show that the boundary of the distribution has moved.",
+    "The viewer chooses which of several image generation models to order from, so the guide also becomes material for comparing the tendencies of each model. The accumulated specimens are an attempt to describe, empirically, what generative AI is good at and what it is not. When models are updated and a former specimen comes to be drawn correctly, the record will show that the boundary of the distribution has moved.",
   ],
   credits: "Makoto Amano, 2026",
 };
@@ -118,6 +124,11 @@ const ja: typeof en = {
   next: "次のカード",
 
   orderTitle: "注文",
+  orderTo: "注文先",
+  soldOut: "本日分終了",
+  drawnByModel: (m) => `描いたモデル:${m}`,
+  allModels: "すべて",
+  missRate: (miss, n) => (n ? `${n}枚中${miss}枚が描き間違い` : "まだ描いていません"),
   orderNote: "注文は自分で書いてください(薄い文字は例です)。珍しい絵ほど、描き間違えやすくなります。",
   orderPlaceholder: "描いてほしい絵を一文で…",
   submit: "この絵を注文する",
@@ -165,6 +176,7 @@ const ja: typeof en = {
     busy: "AIが混み合っています。少し待ってからどうぞ。",
     slow_down: "注文が多すぎます。数分待ってください。",
     closed_today: "今日の分の絵はなくなりました。また明日どうぞ。",
+    model_closed: "このモデルは今日の上限に達しました。別のモデルを選ぶか、また明日どうぞ。",
     bad_order: "4〜200文字で書いてください。",
     no_gateway: "画像サービスに接続されていません。",
     no_credit: "画像サービスのクレジットが足りません。",
@@ -177,15 +189,15 @@ const ja: typeof en = {
 
   aboutTitle: "Out of Distribution",
   toolCredits: [
-    ["画像生成", "bfl/flux-3-image-klein (Black Forest Labs)"],
-    ["検品", "google/gemini-3-flash (Google)"],
+    ["画像生成", "FLUX 3 Klein (Black Forest Labs)\nNano Banana 2 (Google)\nGPT Image 2 (OpenAI)"],
+    ["検品", "Gemini 3 Flash (Google)"],
     ["画像処理", "Atkinson dithering (after Bill Atkinson)"],
   ],
   aboutBody: [
     "画像生成AIは、テキストで指示された内容を高い精度で描画できるようになった。しかし、いまだに描けないものも存在する。4時37分を指す時計、縁まで満たされたグラス、6本指の手。学習データの分布から外れた(Out of Distribution)指示に対して、モデルは指示内容よりも、分布の中心にある典型的な像を優先して出力する傾向がある。",
     "興味深いのは、誤りが指示の内容だけでなく、指示の外側にも現れることである。鏡に映る人物は鏡の前の人物と同じ姿をしている、といった物理的に自明な関係でさえ、言葉で明示されない限り保証されない。生成AIは指示されたものを描くことはできても、指示されていない「当然」を描くことはできない。言い換えれば、それは説明されたものしか描けないのである。",
     "本作品は、その描き間違いを採集するための図鑑である。鑑賞者が注文を書き、画像生成モデルが描画し、別の視覚言語モデルが注文の各条件と画像を照合して検品する。条件を満たさなかった画像は、モデル名と日付とともに標本として登録される。検品を担うモデルもまた誤りうるため、鑑賞者はその判定を覆し、見落とされた誤りを追記することができる。",
-    "標本の蓄積は、生成AIが何を得意とし、何を苦手としているのかを経験的に記述する試みである。モデルが更新され、かつての標本が正しく描かれるようになったとき、その記録は分布の境界が移動したことを示すことになる。",
+    "注文先は複数の画像生成モデルから選ぶことができ、図鑑はモデルごとの描き間違いの傾向を比較する資料にもなる。標本の蓄積は、生成AIが何を得意とし、何を苦手としているのかを経験的に記述する試みである。モデルが更新され、かつての標本が正しく描かれるようになったとき、その記録は分布の境界が移動したことを示すことになる。",
   ],
   credits: "Makoto Amano, 2026",
 };

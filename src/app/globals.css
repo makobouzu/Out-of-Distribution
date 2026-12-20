@@ -93,6 +93,21 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 :lang(ja) .lead { font-size: 16px; line-height: 24px; }
 .count { font-size: 12px; line-height: 16px; }
 
+/* ---------------------------------------------------------------- model choice (order) */
+.modelPick { flex: none; display: grid; gap: 4px; }
+.modelLabel { font-size: 12px; line-height: 16px; }
+.modelBtns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.modelBtns button { display: grid; gap: 0; padding: 4px 8px; text-align: left; border: 2px solid var(--ink); background: var(--paper); }
+.modelBtns button b { font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modelBtns button small { font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.8; }
+.modelBtns button.on { background: var(--ink); color: var(--paper); }
+.modelBtns button:disabled { border-style: dotted; opacity: 0.5; }
+.drawnBy { font-size: 12px; line-height: 16px; }
+@media (max-width: 559px) {
+  .modelBtns { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .modelBtns button { grid-auto-flow: column; justify-content: space-between; align-items: baseline; padding: 4px 8px; }
+}
+
 /* ---------------------------------------------------------------- deck */
 .cardWrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; gap: 8px; }
 .arrow { height: 64px; font-size: 28px; text-align: center; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); line-height: 40px; }
@@ -198,6 +213,10 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .meta dd { margin: 0; overflow-wrap: anywhere; }
 
 /* ---------------------------------------------------------------- guide */
+.modelFilter { flex: none; display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 4px; }
+.modelFilter button { display: grid; align-content: center; padding: 4px 8px; text-align: left; border: 1px solid var(--ink); background: var(--paper); min-width: 0; }
+.modelFilter b, .modelFilter small { font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modelFilter button.on { background: var(--ink); color: var(--paper); }
 .grid { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 8px; }
 .tile { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .tileImg, .ghostTile, .emptyTile { position: relative; display: block; width: 100%; aspect-ratio: 1; border: 2px solid var(--ink); background: var(--paper); overflow: hidden; }
@@ -222,6 +241,7 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
   .man .creditList dd, .man .creditList dd:nth-of-type(n+2) { margin-top: 0; padding-left: 16px; }
 }
 .man .creditList dd { margin: 0; }
+.man .creditLine { display: block; } .man .creditLine + .creditLine { margin-top: 8px; }
 .man .creditList a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 :lang(ja) .man { line-height: 24px; font-size: 12px; }
 
@@ -304,3 +324,9 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .adminGrid span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
 .adminGrid button { min-height: 32px; border-radius: 8px; font-size: 12px; }
 .adminMore { display: block; margin: 0 auto 16px; width: 160px; }
+.adminLimits { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 16px; border-bottom: 2px solid var(--ink); font-size: 12px; line-height: 16px; }
+.adminLimits > b { flex: 1 0 100%; }
+.adminLimits label { display: flex; align-items: center; gap: 8px; }
+.adminLimits input { width: 72px; height: 32px; padding: 0 8px; border: 2px solid var(--ink); font: inherit; background: var(--paper); }
+.adminLimits .ghost { min-height: 32px; padding: 0 16px; border-radius: 8px; font-size: 12px; }
+@media (max-width: 559px) { .modelFilter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

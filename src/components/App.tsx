@@ -4,7 +4,8 @@ import type React from "react";
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { CARDS, cardById } from "@/lib/cards";
-import { hunt, listPage, publish } from "@/lib/client";
+import { DEFAULT_MODEL, MODELS, modelById, modelByKey, type ModelKey } from "@/lib/models";
+import { getStats, hunt, listPage, publish } from "@/lib/client";
 import { dict } from "@/lib/i18n";
 import type { Condition, Lang } from "@/lib/types";
 import { missCount } from "@/lib/types";
@@ -46,6 +47,33 @@ export default function App() {
   const [cardIdx, setCardIdx] = useState(0);
   const [card, setCard] = useState<string | undefined>();
   const [order, setOrder] = useState("");
+  const [modelKey, setModelKey] = useState<ModelKey>(DEFAULT_MODEL);
+  const [left, setLeft] = useState<Record<string, number>>({});
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem("ood.model");
+      if (modelByKey(v)) setModelKey(v as ModelKey);
+    } catch {}
+  }, []);
+  useEffect(() => {
+    if (phase !== "order") return;
+    getStats().then((st) => {
+      const l = Object.fromEntries(st.map((x) => [x.key, x.left]));
+      setLeft(l);
+      // if the chosen model has run out for today, move to one that has not
+      if (l[modelKey] === 0) {
+        const other = MODELS.find((m) => l[m.key] !== 0);
+        if (other) setModelKey(other.key);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+  const pickModel = (k: ModelKey) => {
+    setModelKey(k);
+    try {
+      localStorage.setItem("ood.model", k);
+    } catch {}
+  };
   const [remixOf, setRemixOf] = useState<{ id: string; number: number } | undefined>();
 
   const [run, setRun] = useState<Run>({});
@@ -113,7 +141,7 @@ export default function App() {
     setPhase("work");
     try {
       await hunt(
-        { order: text, card, remixOf: remixOf?.id },
+        { order: text, card, remixOf: remixOf?.id, model: modelKey },
         (e) => {
           if (e.type === "plan") setRun((r) => ({ ...r, titleEn: e.titleEn, titleJa: e.titleJa, conditions: e.conditions }));
           else if (e.type === "image") setRun((r) => ({ ...r, src: e.src, model: e.model }));
@@ -280,6 +308,28 @@ export default function App() {
               <h2>{t.orderTitle}</h2>
               <p>{remixOf ? t.remixing(remixOf.number) : card ? cardById(card)?.[lang].name : ""}</p>
             </div>
+            <div className="modelPick" role="radiogroup" aria-label={t.orderTo}>
+              <span className="modelLabel">{t.orderTo}</span>
+              <div className="modelBtns">
+                {MODELS.map((m) => {
+                  const out = left[m.key] === 0;
+                  return (
+                    <button
+                      key={m.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={modelKey === m.key}
+                      className={modelKey === m.key ? "on" : ""}
+                      disabled={out}
+                      onClick={() => pickModel(m.key)}
+                    >
+                      <b>{m.name}</b>
+                      <small>{out ? t.soldOut : m.maker}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <label className="orderBox">
               <textarea
                 value={order}
@@ -315,6 +365,7 @@ export default function App() {
             <div className="label">
               <h2>{title ?? (run.error ? "" : "…")}</h2>
               <p className="ordered">“{order.replace(/\s+/g, " ").trim()}”</p>
+              <p className="drawnBy">{t.drawnByModel(modelById(run.model)?.name ?? modelByKey(modelKey)?.name ?? "")}</p>
             </div>
 
             {run.error ? (
@@ -455,12 +506,18 @@ export default function App() {
               </dd>
               {t.toolCredits.map(([k, v]) => {
                 // a line break before the bracket, so names never wrap in odd places
-                const i = v.indexOf(" (");
                 return (
                   <Fragment key={k}>
                     <dt>{k}</dt>
                     <dd>
-                      {i < 0 ? v : <>{v.slice(0, i)}<br />{v.slice(i + 1)}</>}
+                      {v.split("\n").map((line, j) => {
+                        const i = line.indexOf(" (");
+                        return (
+                          <span key={j} className="creditLine">
+                            {i < 0 ? line : <>{line.slice(0, i)}<br />{line.slice(i + 1)}</>}
+                          </span>
+                        );
+                      })}
                     </dd>
                   </Fragment>
                 );

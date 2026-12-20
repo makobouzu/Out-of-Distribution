@@ -1,6 +1,6 @@
 import type { HuntEvent, Specimen } from "./types";
 
-export async function hunt(body: { order: string; card?: string; remixOf?: string }, onEvent: (e: HuntEvent) => void, signal?: AbortSignal) {
+export async function hunt(body: { order: string; card?: string; remixOf?: string; model?: string }, onEvent: (e: HuntEvent) => void, signal?: AbortSignal) {
   const res = await fetch("/api/hunt", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -48,10 +48,20 @@ export async function publish(id: string, claim: string, human: (boolean | null)
 
 export type Page = { items: Specimen[]; more?: boolean; offline?: boolean };
 
-export async function listPage(before?: number): Promise<Page> {
-  const res = await fetch(`/api/specimens${before ? `?before=${before}` : ""}`);
+export async function listPage(before?: number, model?: string): Promise<Page> {
+  const q = new URLSearchParams();
+  if (before) q.set("before", String(before));
+  if (model) q.set("model", model);
+  const res = await fetch(`/api/specimens${q.size ? `?${q}` : ""}`);
   if (!res.ok) throw new Error("default");
   return res.json();
+}
+
+export type ModelStat = { key: string; n: number; miss: number; left: number };
+export async function getStats(): Promise<ModelStat[]> {
+  const res = await fetch("/api/specimens?stats=1");
+  if (!res.ok) return [];
+  return ((await res.json()) as { stats?: ModelStat[] }).stats ?? [];
 }
 
 export async function getOne(id: string): Promise<Specimen | null> {

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 type Row = { id: string; number: number; order: string; titleEn: string; hidden: boolean; publishedAt: string };
+type ModelRow = { key: string; name: string; limit: number; used: number };
 
 /**
  * The back room: every published specimen, with a switch to hide it from the field guide or show it again.
@@ -15,6 +16,8 @@ export default function Admin() {
   const [more, setMore] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [models, setModels] = useState<ModelRow[]>([]);
+  const [saved, setSaved] = useState("");
 
   const load = useCallback(async (k: string, before?: number) => {
     setMsg("");
@@ -24,11 +27,22 @@ export default function Admin() {
       if (res.status === 401 || res.status === 404 || res.status === 429) setKey("");
       return;
     }
-    const j = (await res.json()) as { items: Row[]; more: boolean };
+    const j = (await res.json()) as { items: Row[]; more: boolean; models?: ModelRow[] };
+    if (!before && j.models) setModels(j.models);
     setRows((r) => (before ? [...r, ...j.items] : j.items));
     setMore(j.more);
     setKey(k);
   }, []);
+
+  async function saveLimits() {
+    setSaved("");
+    const res = await fetch("/api/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-admin-key": key },
+      body: JSON.stringify({ limits: Object.fromEntries(models.map((m) => [m.key, m.limit])) }),
+    });
+    setSaved(res.ok ? "Saved." : "Could not save.");
+  }
 
   async function toggle(r: Row) {
     setBusy(r.id);
@@ -76,6 +90,26 @@ export default function Admin() {
           </nav>
         </header>
         {msg && <p className="error small adminMsg">{msg}</p>}
+        {models.length > 0 && (
+          <section className="adminLimits">
+            <b>Pictures per model per day (resets 00:00 JST)</b>
+            {models.map((m) => (
+              <label key={m.key}>
+                <span>{m.name}</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={1000}
+                  value={m.limit}
+                  onChange={(e) => setModels((ms) => ms.map((x) => (x.key === m.key ? { ...x, limit: Math.max(0, Math.min(1000, Math.round(Number(e.target.value) || 0))) } : x)))}
+                />
+                <small>today {m.used}</small>
+              </label>
+            ))}
+            <button className="ghost" onClick={saveLimits}>Save limits</button>
+            {saved && <small>{saved}</small>}
+          </section>
+        )}
         {rows.length === 0 && <p className="adminMsg">No published specimens yet.</p>}
         <ul className="adminGrid">
           {rows.map((r) => (

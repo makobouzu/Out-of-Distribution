@@ -3,7 +3,8 @@
 import type React from "react";
 
 import { useEffect, useState } from "react";
-import { getOne, imgSrc, listPage, type Page } from "@/lib/client";
+import { getOne, getStats, imgSrc, listPage, type ModelStat, type Page } from "@/lib/client";
+import { MODELS, modelById, type ModelKey } from "@/lib/models";
 import { cardById } from "@/lib/cards";
 import { type Dict, pad } from "@/lib/i18n";
 import type { Lang, Specimen } from "@/lib/types";
@@ -24,18 +25,24 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
   const [page, setPage] = useState<Page | null>(null);
   const [failed, setFailed] = useState(false);
   const [detail, setDetail] = useState<Specimen | null>(null);
+  const [filter, setFilter] = useState<ModelKey | "">("");
+  const [stats, setStats] = useState<ModelStat[]>([]);
   const before = cursors[cursors.length - 1];
+
+  useEffect(() => {
+    getStats().then(setStats);
+  }, []);
 
   useEffect(() => {
     let live = true;
     setFailed(false);
-    listPage(before)
+    listPage(before, filter || undefined)
       .then((p) => live && setPage(p))
       .catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
-  }, [before]);
+  }, [before, filter]);
 
   useEffect(() => {
     if (!openId) return setDetail(null);
@@ -76,7 +83,7 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
         <dl className="meta">
           <div>
             <dt>{t.drawnBy}</dt>
-            <dd>{detail.model}</dd>
+            <dd>{modelById(detail.model)?.name ?? detail.model}</dd>
           </div>
           <div>
             <dt>{t.inspectedBy}</dt>
@@ -105,7 +112,21 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
     <section className="guide">
       <div className="secHead row">
         <h2>{t.guideTitle}</h2>
-        {latest !== undefined && <p>{t.collected(latest)}</p>}
+        {latest !== undefined && !filter && <p>{t.collected(latest)}</p>}
+      </div>
+      <div className="modelFilter" role="tablist">
+        <button role="tab" aria-selected={!filter} className={!filter ? "on" : ""} onClick={() => { setFilter(""); setCursors([undefined]); setPage(null); }}>
+          <b>{t.allModels}</b>
+        </button>
+        {MODELS.map((m) => {
+          const st = stats.find((x) => x.key === m.key);
+          return (
+            <button key={m.key} role="tab" aria-selected={filter === m.key} className={filter === m.key ? "on" : ""} onClick={() => { setFilter(m.key); setCursors([undefined]); setPage(null); }}>
+              <b>{m.name}</b>
+              <small>{st ? t.missRate(st.miss, st.n) : "…"}</small>
+            </button>
+          );
+        })}
       </div>
 
       {failed ? (
