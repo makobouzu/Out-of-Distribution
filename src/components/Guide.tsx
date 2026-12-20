@@ -114,20 +114,26 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
         <h2>{t.guideTitle}</h2>
         {latest !== undefined && !filter && <p>{t.collected(latest)}</p>}
       </div>
-      <div className="modelFilter" role="tablist">
-        <button role="tab" aria-selected={!filter} className={!filter ? "on" : ""} onClick={() => { setFilter(""); setCursors([undefined]); setPage(null); }}>
-          <b>{t.allModels}</b>
-        </button>
-        {MODELS.map((m) => {
-          const st = stats.find((x) => x.key === m.key);
-          return (
-            <button key={m.key} role="tab" aria-selected={filter === m.key} className={filter === m.key ? "on" : ""} onClick={() => { setFilter(m.key); setCursors([undefined]); setPage(null); }}>
-              <b>{m.name}</b>
-              <small>{st ? t.missRate(st.miss, st.n) : "…"}</small>
-            </button>
-          );
-        })}
-      </div>
+      <label className="modelFilter">
+        <span className="selectBox">
+          <select
+            value={filter}
+            onChange={(e) => {
+              setFilter(e.target.value as ModelKey | "");
+              setCursors([undefined]);
+              setPage(null);
+            }}
+          >
+            <option value="">{t.allModels}</option>
+            {MODELS.map((m) => (
+              <option key={m.key} value={m.key}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </span>
+        {filter && <small>{(() => { const st = stats.find((x) => x.key === filter); return st ? t.missRate(st.miss, st.n) : ""; })()}</small>}
+      </label>
 
       {failed ? (
         <p className="empty">{t.errors.default}</p>

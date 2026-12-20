@@ -308,28 +308,18 @@ export default function App() {
               <h2>{t.orderTitle}</h2>
               <p>{remixOf ? t.remixing(remixOf.number) : card ? cardById(card)?.[lang].name : ""}</p>
             </div>
-            <div className="modelPick" role="radiogroup" aria-label={t.orderTo}>
+            <label className="modelPick">
               <span className="modelLabel">{t.orderTo}</span>
-              <div className="modelBtns">
-                {MODELS.map((m) => {
-                  const out = left[m.key] === 0;
-                  return (
-                    <button
-                      key={m.key}
-                      type="button"
-                      role="radio"
-                      aria-checked={modelKey === m.key}
-                      className={modelKey === m.key ? "on" : ""}
-                      disabled={out}
-                      onClick={() => pickModel(m.key)}
-                    >
-                      <b>{m.name}</b>
-                      <small>{out ? t.soldOut : m.maker}</small>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+              <span className="selectBox">
+                <select value={modelKey} onChange={(e) => pickModel(e.target.value as ModelKey)}>
+                  {MODELS.map((m) => (
+                    <option key={m.key} value={m.key} disabled={left[m.key] === 0}>
+                      {m.name} · {left[m.key] === 0 ? t.soldOut : m.maker}
+                    </option>
+                  ))}
+                </select>
+              </span>
+            </label>
             <label className="orderBox">
               <textarea
                 value={order}

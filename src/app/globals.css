@@ -95,18 +95,14 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 
 /* ---------------------------------------------------------------- model choice (order) */
 .modelPick { flex: none; display: grid; gap: 4px; }
+.selectBox { position: relative; display: block; }
+.selectBox select { width: 100%; height: 40px; padding: 0 32px 0 8px; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.selectBox::after { content: "▾"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 12px; }
+.modelFilter { flex: none; display: grid; grid-template-columns: minmax(0, 240px) auto; gap: 8px; align-items: center; justify-content: start; }
+.modelFilter small { font-size: 12px; line-height: 16px; }
+.modelFilter .selectBox select { height: 32px; font-size: 16px; }
 .modelLabel { font-size: 12px; line-height: 16px; }
-.modelBtns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.modelBtns button { display: grid; gap: 0; padding: 4px 8px; text-align: left; border: 2px solid var(--ink); background: var(--paper); }
-.modelBtns button b { font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.modelBtns button small { font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.8; }
-.modelBtns button.on { background: var(--ink); color: var(--paper); }
-.modelBtns button:disabled { border-style: dotted; opacity: 0.5; }
 .drawnBy { font-size: 12px; line-height: 16px; }
-@media (max-width: 559px) {
-  .modelBtns { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .modelBtns button { grid-auto-flow: column; justify-content: space-between; align-items: baseline; padding: 4px 8px; }
-}
 
 /* ---------------------------------------------------------------- deck */
 .cardWrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; gap: 8px; }
@@ -213,10 +209,6 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .meta dd { margin: 0; overflow-wrap: anywhere; }
 
 /* ---------------------------------------------------------------- guide */
-.modelFilter { flex: none; display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 4px; }
-.modelFilter button { display: grid; align-content: center; padding: 4px 8px; text-align: left; border: 1px solid var(--ink); background: var(--paper); min-width: 0; }
-.modelFilter b, .modelFilter small { font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.modelFilter button.on { background: var(--ink); color: var(--paper); }
 .grid { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 8px; }
 .tile { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .tileImg, .ghostTile, .emptyTile { position: relative; display: block; width: 100%; aspect-ratio: 1; border: 2px solid var(--ink); background: var(--paper); overflow: hidden; }
@@ -329,4 +321,4 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .adminLimits label { display: flex; align-items: center; gap: 8px; }
 .adminLimits input { width: 72px; height: 32px; padding: 0 8px; border: 2px solid var(--ink); font: inherit; background: var(--paper); }
 .adminLimits .ghost { min-height: 32px; padding: 0 16px; border-radius: 8px; font-size: 12px; }
-@media (max-width: 559px) { .modelFilter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 559px) { 
