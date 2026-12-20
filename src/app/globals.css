@@ -243,6 +243,7 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
   .man .creditList dd, .man .creditList dd:nth-of-type(n+2) { margin-top: 0; padding-left: 16px; }
 }
 .man .creditList dd { margin: 0; }
+.man .nowrap { white-space: nowrap; }
 .man .creditLine { display: block; } .man .creditLine + .creditLine { margin-top: 8px; }
 .man .creditList a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 :lang(ja) .man { line-height: 24px; font-size: 12px; }

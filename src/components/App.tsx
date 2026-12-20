@@ -474,7 +474,7 @@ export default function App() {
             </p>
             <h3>NAME</h3>
             <p className="ind">
-              <mark>ood</mark> — {t.subtitle}
+              <mark>Out of Distribution</mark> — {t.subtitle}
             </p>
             <h3>DESCRIPTION</h3>
             {t.aboutBody.map((p, i) => (
@@ -488,9 +488,8 @@ export default function App() {
               <dd>
                 <a href="https://www.mako-bouzu.com" target="_blank" rel="noopener noreferrer">
                   Makoto Amano
-                </a>
-                <br />
-                (2026)
+                </a>{" "}
+                <span className="nowrap">(2026)</span>
               </dd>
               {t.toolCredits.map(([k, v]) => {
                 // a line break before the bracket, so names never wrap in odd places
@@ -502,7 +501,8 @@ export default function App() {
                         const i = line.indexOf(" (");
                         return (
                           <span key={j} className="creditLine">
-                            {i < 0 ? line : <>{line.slice(0, i)}<br />{line.slice(i + 1)}</>}
+                            {/* one line when it fits; otherwise the bracket moves to the next line whole */}
+                            {i < 0 ? line : <>{line.slice(0, i)} <span className="nowrap">{line.slice(i + 1)}</span></>}
                           </span>
                         );
                       })}
