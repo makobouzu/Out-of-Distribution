@@ -31,7 +31,7 @@ Firebase 未設定でも、注文→描画→検品までは動きます(図鑑�
 - 他サイトからのAPI利用をOriginチェックで拒否、IPごとの簡易レート制限、日次の上限(`DAILY_LIMIT`)
 - 注文はまずAIで安全確認(性的・暴力・ヘイト・実在人物・既存キャラクター等は拒否)、生成画像も検品時に再確認してから表示
 - 登録は、その絵を作ったブラウザだけが持つ一時トークンでのみ可能。外れが1項目以上ないと登録不可
-- 管理画面 `/admin`:公開済みの標本を一覧し、図鑑から非表示/再表示できる(削除はしない)。`ADMIN_PASSWORD`(16文字以上)を設定したときだけ有効。パスワードはヘッダーで送り定数時間比較、同一IPの失敗は1時間10回まで。非表示にした画像は公開URLからも404(CDNキャッシュは最大1時間)
+- 管理画面 `/admin`:公開済みの標本を一覧し、図鑑から非表示/再表示できる(削除はしない)。`ADMIN_PASSWORD` を設定したときだけ有効。パスワードはヘッダーで送り定数時間比較、同一IPの失敗は1時間10回まで。非表示にした画像は公開URLからも404(CDNキャッシュは最大1時間)
 - CSP / nosniff / Referrer-Policy / Permissions-Policy などのヘッダー
 
 ## TODO(手動で必要な設定)
@@ -42,7 +42,7 @@ Firebase 未設定でも、注文→描画→検品までは動きます(図鑑�
    2. プロジェクトの設定 → サービスアカウント → 新しい秘密鍵を生成
    3. Vercel のプロジェクト設定 → Environment Variables に `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY` を登録(または、ダウンロードしたJSONの中身をまるごと `FIREBASE_SERVICE_ACCOUNT` に登録)(鍵はチャットや Git に貼らないでください)→ 再デプロイ
    4. (不要になりました)未登録の下書きは、アプリが新しい絵を描くたびに期限切れのものを少しずつ削除します。Firestore の TTL ポリシーは課金(Blaze)が必要なので使っていません
-3. **管理画面**:Vercel の Environment Variables に `ADMIN_PASSWORD`(16文字以上のランダムな文字列。パスワード管理アプリで生成)を Sensitive で登録 → 再デプロイ → `https://out-of-distribution-jp.vercel.app/admin` で入力(パスワードはチャットや Git に貼らないでください)
+3. **管理画面**:Vercel の Environment Variables に `ADMIN_PASSWORD`(推測されにくい文字列。パスワード管理アプリで生成すると安全)を Sensitive で登録 → 再デプロイ → `https://out-of-distribution-jp.vercel.app/admin` で入力(パスワードはチャットや Git に貼らないでください)
 4. **レート制限の強化(任意)**:展示で公開する前に Vercel Firewall で `/api/hunt` にレート制限ルール(例:IPごとに10分で10回)を追加すると確実です
 5. **埋め込み(任意)**:作家サイトの iframe で見せる場合は `EMBED_ALLOWED_ORIGINS=https://www.mako-bouzu.com`
 6. `yarn.lock` をコミット(ローカルで `yarn install` 後)

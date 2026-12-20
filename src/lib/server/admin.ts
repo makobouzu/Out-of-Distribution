@@ -3,11 +3,11 @@ import { clientIp, rateLimited } from "./guard";
 
 /**
  * Admin access. Set ADMIN_PASSWORD (16+ characters) in the Vercel project's environment variables.
- * Unset or too short = the admin API answers 404, as if it did not exist.
+ * Unset = the admin API answers 404, as if it did not exist.
  * The password travels only in a request header (never in a URL) and is compared in constant time.
  */
 const secret = String(process.env.ADMIN_PASSWORD ?? "").trim();
-export const adminEnabled = () => secret.length >= 16;
+export const adminEnabled = () => secret.length > 0;
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
