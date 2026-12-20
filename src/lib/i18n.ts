@@ -1,7 +1,8 @@
 import type { Lang } from "./types";
 
 export const SITE_TITLE = "Out of Distribution";
-export const SITE_DESCRIPTION = "A field guide to the pictures AI cannot draw. Order one, let a machine draw it and another machine inspect it.";
+export const SITE_DESCRIPTION =
+  "Generative AI draws almost anything you ask for, but not everything. Catch its mistakes and build a field guide of what it can and still cannot draw.";
 
 const en = {
   lang: "日本語",
@@ -82,10 +83,9 @@ const en = {
 
   aboutTitle: "Out of Distribution",
   aboutBody: [
-    "Generative AI is good at drawing what it has seen many times. Ask for something outside that experience — a clock at 4:37, a glass filled to the brim, a hand with six fingers — and it quietly draws the familiar version instead.",
-    "Here you write the order. One machine draws it; a second machine inspects the picture against your order, line by line. If the drawing misses, it becomes a specimen in this field guide, labelled with the model that failed and the day it happened.",
-    "The inspector is a machine too, and it can be wrong. You may overrule it. Both verdicts are kept.",
-    "Models improve. Specimens that one day get drawn correctly will mark the date the edge of the distribution moved.",
+    "Generative AI has become remarkably good at drawing whatever it is asked for. Yet there are still things it cannot draw: a clock at 4:37, a glass filled to the brim, a hand with six fingers. Outside the distribution of what it has seen, it quietly falls back on the familiar version.",
+    "Out of Distribution is a field guide for catching those mistakes. You write the order; one machine draws it, and a second machine inspects the picture against your order, line by line. A picture that misses becomes a specimen, labelled with the model that failed and the day it happened. The inspector can be wrong too, so you may overrule it, or add what it missed.",
+    "Collected together, the specimens map what AI is good at and what it still cannot do. Models improve; a specimen that one day gets drawn correctly will mark the day the edge of the distribution moved.",
   ],
   credits: "Makoto Amano, 2026",
 };
@@ -169,10 +169,9 @@ const ja: typeof en = {
 
   aboutTitle: "Out of Distribution",
   aboutBody: [
-    "生成AIは、何度も見たものを描くのが得意です。その経験の外にあるもの——4時37分の時計、縁までなみなみ注がれたグラス、指が6本の手——を頼むと、AIは黙って見慣れた方を描いてしまいます。",
-    "ここでは、あなたが注文を書きます。ひとつの機械が描き、もうひとつの機械がその絵を注文と一行ずつ照らし合わせて検品します。描き損じていれば、その絵は失敗したモデル名と日付とともに、この図鑑の標本になります。",
-    "検品するのも機械なので、間違えることがあります。あなたはその判定を覆すことができ、両方の判定が記録されます。",
-    "モデルは進歩します。いつか正しく描かれるようになった標本は、分布の端が動いた日を記録することになります。",
+    "生成AIは、言われたものをうまく描くことが得意になった。しかし、いまだに描けないものがある。4時37分の時計、縁までなみなみ注がれたグラス、指が6本の手。学習した分布の外にあるものを頼むと、AIは黙って見慣れた方を描いてしまう。",
+    "本作品は、その描き損じを捕まえに行くための図鑑である。注文を書くのは鑑賞者で、ひとつの機械が描き、もうひとつの機械が注文と一行ずつ照らし合わせて検品する。描き損じた絵は、失敗したモデル名と日付とともに標本として登録される。検品する機械もまた間違えるため、鑑賞者はその判定を覆し、見落としを書き足すことができる。",
+    "標本を集めていくことで、AIが何を得意とし、何を苦手としているのかが浮かび上がる。モデルは進歩する。いつか正しく描かれるようになった標本は、分布の端が動いた日を記録することになる。",
   ],
   credits: "Makoto Amano, 2026",
 };
