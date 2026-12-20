@@ -2,7 +2,7 @@
 
 import type React from "react";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { CARDS, cardById } from "@/lib/cards";
 import { hunt, listPage, publish } from "@/lib/client";
 import { dict } from "@/lib/i18n";
@@ -438,6 +438,12 @@ export default function App() {
                 </a>{" "}
                 (2026)
               </dd>
+              {t.toolCredits.map(([k, v]) => (
+                <Fragment key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </Fragment>
+              ))}
             </dl>
           </div>
         </div>

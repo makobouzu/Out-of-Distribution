@@ -214,9 +214,14 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .manHead { display: flex; justify-content: space-between; margin: 8px 0 8px; }
 .man h3 { font-size: 16px; font-weight: 700; margin-top: 16px; line-height: 24px; }
 .man .ind { padding-left: 2.5em; margin-bottom: 8px; }
-.man .creditList { display: grid; grid-template-columns: max-content 1fr; gap: 0 16px; margin-top: 0; }
+.man .creditList { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 16px; margin-top: 0; }
+.man .creditList dt:nth-of-type(n+2), .man .creditList dd:nth-of-type(n+2) { margin-top: 8px; }
+@media (max-width: 559px) {
+  .man .creditList { grid-template-columns: minmax(0, 1fr); }
+  .man .creditList dd, .man .creditList dd:nth-of-type(n+2) { margin-top: 0; padding-left: 16px; }
+}
 .man .creditList dd { margin: 0; }
-.man .creditList a { text-decoration: underline; text-underline-offset: 2px; }
+.man .creditList a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 :lang(ja) .man { line-height: 24px; font-size: 12px; }
 
 /* ---------------------------------------------------------------- sizes */
