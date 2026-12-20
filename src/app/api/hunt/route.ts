@@ -1,6 +1,6 @@
 import { cardById } from "@/lib/cards";
 import type { HuntEvent } from "@/lib/types";
-import { create, dbEnabled } from "@/lib/server/firestore";
+import { create, dbEnabled, sweepExpired } from "@/lib/server/firestore";
 import { GatewayError, IMAGE_MODEL, JUDGE_MODEL, draw, inspect, plan } from "@/lib/server/gateway";
 import { clientIp, hashClaim, json, newClaim, newId, rateLimited, sameOrigin, withinDailyLimit } from "@/lib/server/guard";
 
@@ -43,13 +43,14 @@ export async function POST(req: Request) {
         send({ type: "image", src: `data:${img.mime};base64,${img.b64}`, model: IMAGE_MODEL });
         send({ type: "judge", conditions: checked });
 
-        const storable = dbEnabled() && img.b64.length <= MAX_STORED_B64;
-        if (!storable) return send({ type: "done", storable: false });
+        if (!dbEnabled() || img.b64.length > MAX_STORED_B64) return send({ type: "done", storable: false });
 
         // Saved as an unlisted draft; it only enters the field guide when the visitor publishes it.
+        // If storage fails the visitor still sees the picture and the verdict.
         const id = newId();
         const claim = newClaim();
         const expireAt = new Date(Date.now() + DRAFT_TTL_MS);
+        try {
         await create("images", id, { data: { __bytes: img.b64 }, mime: img.mime, expireAt });
         await create("specimens", id, {
           order,
@@ -66,7 +67,12 @@ export async function POST(req: Request) {
           reports: 0,
           expireAt,
         });
+        } catch (e) {
+          console.error("hunt storage", e);
+          return send({ type: "done", storable: false });
+        }
         send({ type: "done", id, claim, storable: true });
+        sweepExpired().catch((e) => console.error("sweep", e));
       } catch (e) {
         if (!(e instanceof GatewayError)) console.error("hunt", e);
         send({ type: "error", code: e instanceof GatewayError ? e.code : "upstream" });

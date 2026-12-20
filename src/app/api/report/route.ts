@@ -3,7 +3,7 @@ import { clientIp, json, rateLimited, sameOrigin } from "@/lib/server/guard";
 
 export const runtime = "nodejs";
 
-const HIDE_AT = Number(process.env.REPORTS_TO_HIDE || 3);
+const HIDE_AT = parseInt(String(process.env.REPORTS_TO_HIDE ?? "").replace(/\D/g, ""), 10) || 3;
 
 /** A visitor reports a specimen. After HIDE_AT reports it leaves the field guide (the document stays for review). */
 export async function POST(req: Request) {

@@ -24,7 +24,8 @@ export async function GET(req: Request) {
     return cached({ items, more: rows.length > PAGE });
   } catch (e) {
     console.error("specimens", e);
-    return json({ error: "upstream" }, 502);
+    // Storage is misconfigured or down: show the guide as offline rather than an error.
+    return json({ items: [], offline: true });
   }
 }
 

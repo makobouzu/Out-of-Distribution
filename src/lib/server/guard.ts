@@ -32,7 +32,7 @@ export function rateLimited(key: string, max: number, windowMs: number) {
   return false;
 }
 
-const DAILY_LIMIT = Number(process.env.DAILY_LIMIT || 300);
+const DAILY_LIMIT = parseInt(String(process.env.DAILY_LIMIT ?? "").replace(/\D/g, ""), 10) || 300;
 let localDay = "";
 let localCount = 0;
 

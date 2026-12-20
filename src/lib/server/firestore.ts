@@ -4,9 +4,20 @@ import { createSign } from "node:crypto";
  * Minimal Firestore REST client authenticated with a service account (no SDK dependency).
  * Env: FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY (server-side only, never NEXT_PUBLIC_).
  */
-const projectId = process.env.FIREBASE_PROJECT_ID ?? "";
-const clientEmail = process.env.FIREBASE_CLIENT_EMAIL ?? "";
-const privateKey = (process.env.FIREBASE_PRIVATE_KEY ?? "").replace(/\\n/g, "\n");
+// Values pasted into the Vercel dashboard often carry quotes, spaces or escaped line breaks: tolerate them.
+const clean = (v: string | undefined) => (v ?? "").trim().replace(/^(['"])([\s\S]*)\1$/, "$2").trim();
+const fromJson = (() => {
+  // Optional: the whole service-account JSON in one variable.
+  try {
+    const raw = clean(process.env.FIREBASE_SERVICE_ACCOUNT);
+    return raw ? (JSON.parse(raw) as { project_id?: string; client_email?: string; private_key?: string }) : {};
+  } catch {
+    return {};
+  }
+})();
+const projectId = clean(process.env.FIREBASE_PROJECT_ID) || fromJson.project_id || "";
+const clientEmail = clean(process.env.FIREBASE_CLIENT_EMAIL) || fromJson.client_email || "";
+const privateKey = (clean(process.env.FIREBASE_PRIVATE_KEY) || fromJson.private_key || "").replace(/\\n/g, "\n").replace(/\r/g, "");
 
 export const dbEnabled = () => Boolean(projectId && clientEmail && privateKey);
 
@@ -38,7 +49,11 @@ async function token(): Promise<string> {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: jwt }),
   });
-  if (!res.ok) throw new Error(`firestore auth ${res.status}`);
+  if (!res.ok) {
+    // Google's answer names the problem (e.g. invalid_grant: Invalid JWT Signature) and holds no secrets.
+    const why = (await res.text()).slice(0, 300);
+    throw new Error(`firestore auth ${res.status} ${why} (email=${clientEmail.replace(/^(.{4}).*(@.*)$/, "$1…$2")}, project=${projectId}, key=${privateKey.includes("BEGIN PRIVATE KEY") ? "pem" : "not-pem"})`);
+  }
   const j = (await res.json()) as { access_token: string; expires_in: number };
   cached = { token: j.access_token, exp: now + j.expires_in };
   return j.access_token;
@@ -51,7 +66,7 @@ async function call(path: string, init: RequestInit = {}) {
     cache: "no-store",
   });
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`firestore ${res.status}`);
+  if (!res.ok) throw new Error(`firestore ${res.status} ${(await res.text()).slice(0, 300)}`);
   return res.json();
 }
 
@@ -141,4 +156,28 @@ export async function listDesc(col: string, field: string, limit: number, before
     structuredQuery.where = { fieldFilter: { field: { fieldPath: field }, op: "LESS_THAN", value: enc(before) } };
   const rows = (await call(":runQuery", { method: "POST", body: JSON.stringify({ structuredQuery }) })) as { document?: Doc }[];
   return rows.filter((r) => r.document).map((r) => ({ id: idOf(r.document!), ...decFields(r.document!.fields ?? {}) }));
+}
+
+export async function remove(col: string, id: string) {
+  await call(`/${col}/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/** Deletes a few drafts whose expireAt has passed (no TTL policy needed, so no billing needed). */
+export async function sweepExpired(limit = 10) {
+  const rows = (await call(":runQuery", {
+    method: "POST",
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: "specimens" }],
+        where: { fieldFilter: { field: { fieldPath: "expireAt" }, op: "LESS_THAN", value: enc(new Date()) } },
+        limit,
+      },
+    }),
+  })) as { document?: Doc }[];
+  for (const r of rows) {
+    if (!r.document) continue;
+    const id = idOf(r.document);
+    await remove("images", id).catch(() => {});
+    await remove("specimens", id).catch(() => {});
+  }
 }

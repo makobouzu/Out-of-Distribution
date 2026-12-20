@@ -5,8 +5,8 @@ import type { Condition } from "../types";
  * Auth: AI_GATEWAY_API_KEY if set, otherwise the deployment's OIDC token (no key needed on Vercel).
  */
 const BASE = "https://ai-gateway.vercel.sh/v1";
-export const IMAGE_MODEL = process.env.IMAGE_MODEL || "bfl/flux-3-image-klein";
-export const JUDGE_MODEL = process.env.JUDGE_MODEL || "google/gemini-3-flash";
+export const IMAGE_MODEL = (process.env.IMAGE_MODEL || "").trim() || "bfl/flux-3-image-klein";
+export const JUDGE_MODEL = (process.env.JUDGE_MODEL || "").trim() || "google/gemini-3-flash";
 
 export class GatewayError extends Error {
   constructor(public code: string) {
@@ -15,7 +15,7 @@ export class GatewayError extends Error {
 }
 
 function auth(oidc: string | null) {
-  const key = process.env.AI_GATEWAY_API_KEY || oidc || process.env.VERCEL_OIDC_TOKEN;
+  const key = (process.env.AI_GATEWAY_API_KEY || "").trim() || oidc || process.env.VERCEL_OIDC_TOKEN;
   if (!key) throw new GatewayError("no_gateway");
   return { Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
 }

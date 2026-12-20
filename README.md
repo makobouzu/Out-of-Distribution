@@ -40,8 +40,8 @@ Firebase 未設定でも、注文→描画→検品までは動きます(図鑑�
 2. **Firebase**(図鑑を有効にする場合)
    1. Firebase コンソールでプロジェクトを作成し、Firestore を「本番モード」で作成(ルールは全拒否のままでOK。サーバーだけがサービスアカウントで読み書きします)
    2. プロジェクトの設定 → サービスアカウント → 新しい秘密鍵を生成
-   3. Vercel のプロジェクト設定 → Environment Variables に `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY` を登録(鍵はチャットや Git に貼らないでください)→ 再デプロイ
-   4. Google Cloud コンソール → Firestore → TTL で、コレクション `specimens` と `images` のフィールド `expireAt` に TTL ポリシーを設定(未登録の下書きが24時間後に自動削除されます)
+   3. Vercel のプロジェクト設定 → Environment Variables に `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY` を登録(または、ダウンロードしたJSONの中身をまるごと `FIREBASE_SERVICE_ACCOUNT` に登録)(鍵はチャットや Git に貼らないでください)→ 再デプロイ
+   4. (不要になりました)未登録の下書きは、アプリが新しい絵を描くたびに期限切れのものを少しずつ削除します。Firestore の TTL ポリシーは課金(Blaze)が必要なので使っていません
 3. **レート制限の強化(任意)**:展示で公開する前に Vercel Firewall で `/api/hunt` にレート制限ルール(例:IPごとに10分で10回)を追加すると確実です
 4. **埋め込み(任意)**:作家サイトの iframe で見せる場合は `EMBED_ALLOWED_ORIGINS=https://www.mako-bouzu.com`
 5. `yarn.lock` をコミット(ローカルで `yarn install` 後)
