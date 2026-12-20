@@ -45,6 +45,7 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 }
 .titlebar nav { display: flex; }
 .titlebar nav button { height: var(--title-h); padding: 0 8px; font-size: 12px; line-height: 16px; }
+.titlebar nav .openTab { display: inline-flex; align-items: center; height: var(--title-h); padding: 0 8px; font-size: 12px; line-height: 16px; color: inherit; text-decoration: none; }
 .titlebar nav button:active, .brand:active { background: var(--paper); color: var(--ink); }
 .brand { height: var(--title-h); padding: 0 2px; }
 

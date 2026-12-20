@@ -7,6 +7,7 @@ export const SITE_DESCRIPTION =
 const en = {
   lang: "日本語",
   about: "About",
+  openTab: "Open in a new tab",
   close: "Close",
   back: "Back",
   subtitle: "A field guide to what AI cannot draw",
@@ -99,6 +100,7 @@ const en = {
 const ja: typeof en = {
   lang: "English",
   about: "作品について",
+  openTab: "新しいタブで開く",
   close: "閉じる",
   back: "戻る",
   subtitle: "AIが描けないものの図鑑",
