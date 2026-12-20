@@ -116,6 +116,21 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .dots { flex: none; display: flex; justify-content: center; gap: 8px; }
 .dots i { width: 8px; height: 8px; border: 1px solid var(--ink); background: var(--paper); }
 .dots i.on { background: var(--ink); }
+.cardGrid { display: none; }
+@media (min-width: 1000px) and (min-height: 860px) { .gcard i { display: block !important; } }
+@media (min-width: 1000px) and (min-height: 760px) {
+  .deck .cardWrap, .deck .dots { display: none; }
+  .stage > section.deck { width: min(712px, 100%); }
+  .deck .actions { width: min(520px, 100%); margin: 0 auto; }
+  .cardGrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 16px; }
+  .gcard { display: flex; flex-direction: column; gap: 8px; padding: 8px; text-align: left; border: 2px solid var(--ink); background: var(--paper); overflow: hidden; }
+  .gcard b { font-size: 16px; line-height: 16px; }
+  .gcard span { font-size: 12px; line-height: 16px; }
+  .gcard i { margin-top: auto; padding-top: 8px; border-top: 1px dashed currentColor; font-size: 12px; line-height: 16px; font-style: normal; }
+  .gcard i { display: none; }
+  .gcard:hover { box-shadow: 4px 4px 0 var(--ink); }
+  .gcard.on { background: var(--ink); color: var(--paper); box-shadow: 4px 4px 0 var(--ink); }
+}
 
 /* ---------------------------------------------------------------- order */
 .orderBox { position: relative; display: block; flex: none; }

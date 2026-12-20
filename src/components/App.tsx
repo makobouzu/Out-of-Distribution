@@ -205,6 +205,22 @@ export default function App() {
               <h2>{t.deckTitle}</h2>
               <p>{t.deckNote}</p>
             </div>
+            {/* wide screens: every card at once */}
+            <div className="cardGrid">
+              {CARDS.map((x, i) => (
+                <button
+                  key={x.id}
+                  className={`gcard${i === cardIdx ? " on" : ""}`}
+                  aria-pressed={i === cardIdx}
+                  onClick={() => setCardIdx(i)}
+                  onDoubleClick={() => startOrder(x.id)}
+                >
+                  <b>{x[lang].name}</b>
+                  <span>{x[lang].hint}</span>
+                  <i>“{x[lang].example}”</i>
+                </button>
+              ))}
+            </div>
             <div className="cardWrap">
               <button className="arrow" aria-label={t.prev} onClick={() => setCardIdx((i) => (i + CARDS.length - 1) % CARDS.length)}>
                 ‹
