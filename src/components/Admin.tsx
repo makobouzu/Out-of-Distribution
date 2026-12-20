@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 type Row = { id: string; number: number; order: string; titleEn: string; hidden: boolean; publishedAt: string };
-type ModelRow = { key: string; name: string; limit: number; used: number };
+type ModelRow = { key: string; name: string; limit: number; used: number; total: number; usd: number; todayUsd: number; totalUsd: number };
+const usd = (n: number) => (Number.isFinite(n) ? `$${n.toFixed(2)}` : "—");
 
 /**
  * The back room: every published specimen, with a switch to hide it from the field guide or show it again.
@@ -18,6 +19,7 @@ export default function Admin() {
   const [busy, setBusy] = useState<string | null>(null);
   const [models, setModels] = useState<ModelRow[]>([]);
   const [saved, setSaved] = useState("");
+  const [credit, setCredit] = useState<{ balance: number; used: number } | null>(null);
 
   const load = useCallback(async (k: string, before?: number) => {
     setMsg("");
@@ -27,8 +29,11 @@ export default function Admin() {
       if (res.status === 401 || res.status === 404 || res.status === 429) setKey("");
       return;
     }
-    const j = (await res.json()) as { items: Row[]; more: boolean; models?: ModelRow[] };
-    if (!before && j.models) setModels(j.models);
+    const j = (await res.json()) as { items: Row[]; more: boolean; models?: ModelRow[]; credit?: { balance: number; used: number } | null };
+    if (!before && j.models) {
+      setModels(j.models);
+      setCredit(j.credit ?? null);
+    }
     setRows((r) => (before ? [...r, ...j.items] : j.items));
     setMore(j.more);
     setKey(k);
@@ -92,7 +97,10 @@ export default function Admin() {
         {msg && <p className="error small adminMsg">{msg}</p>}
         {models.length > 0 && (
           <section className="adminLimits">
-            <b>Pictures per model per day (resets 00:00 JST)</b>
+            <b>
+              AI Gateway credit: {credit ? `${usd(credit.balance)} left · ${usd(credit.used)} used in total` : "could not be read"}
+            </b>
+            <b>Pictures per model per day (resets 00:00 JST) · estimated cost per picture includes reading and inspection</b>
             {models.map((m) => (
               <label key={m.key}>
                 <span>{m.name}</span>
@@ -103,7 +111,9 @@ export default function Admin() {
                   value={m.limit}
                   onChange={(e) => setModels((ms) => ms.map((x) => (x.key === m.key ? { ...x, limit: Math.max(0, Math.min(1000, Math.round(Number(e.target.value) || 0))) } : x)))}
                 />
-                <small>today {m.used}</small>
+                <small>
+                  today {m.used} ≈ {usd(m.todayUsd)} · all {m.total} ≈ {usd(m.totalUsd)} · ≈{usd(m.usd)}/pic
+                </small>
               </label>
             ))}
             <button className="ghost" onClick={saveLimits}>Save limits</button>

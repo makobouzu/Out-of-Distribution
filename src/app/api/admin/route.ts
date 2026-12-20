@@ -1,7 +1,8 @@
 import { dbEnabled, get, listDesc, patch, upsert } from "@/lib/server/firestore";
 import { adminHeaders, checkAdmin } from "@/lib/server/admin";
 import { sameOrigin } from "@/lib/server/guard";
-import { LISTED_FIELDS, MODELS, modelById } from "@/lib/models";
+import { LISTED_FIELDS, MODELS, TEXT_USD, modelById } from "@/lib/models";
+import { credits } from "@/lib/server/gateway";
 import { limitFor, modelLimits, today } from "@/lib/server/guard";
 
 export const runtime = "nodejs";
@@ -34,9 +35,28 @@ export async function GET(req: Request) {
       hidden: d.hidden === true || typeof d.listed !== "number",
       publishedAt: String(d.publishedAt ?? ""),
     }));
-    const [limits, day] = await Promise.all([modelLimits(true), get("counters", `day-${today()}`)]);
-    const models = MODELS.map((m) => ({ key: m.key, name: m.name, limit: limitFor(limits, m.key), used: Number(day?.[m.key] ?? 0) }));
-    return out({ items, more: rows.length > PAGE, models });
+    if (before) return out({ items, more: rows.length > PAGE });
+    const [limits, day, all, credit] = await Promise.all([
+      modelLimits(true),
+      get("counters", `day-${today()}`),
+      get("counters", "models"),
+      credits(req.headers.get("x-vercel-oidc-token")),
+    ]);
+    const models = MODELS.map((m) => {
+      const used = Number(day?.[m.key] ?? 0);
+      const total = Number(all?.[`${m.key}_n`] ?? 0);
+      return {
+        key: m.key,
+        name: m.name,
+        limit: limitFor(limits, m.key),
+        used,
+        total,
+        usd: m.usd,
+        todayUsd: used * (m.usd + TEXT_USD),
+        totalUsd: total * (m.usd + TEXT_USD),
+      };
+    });
+    return out({ items, more: rows.length > PAGE, models, credit });
   } catch (e) {
     console.error("admin list", e);
     return out({ error: "upstream" }, 502);

@@ -21,6 +21,18 @@ function auth(oidc: string | null) {
   return { Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
 }
 
+/** The team's AI Gateway credit: remaining balance and lifetime spend, in USD (null if it cannot be read). */
+export async function credits(oidc: string | null): Promise<{ balance: number; used: number } | null> {
+  try {
+    const res = await fetch(`${BASE}/credits`, { headers: auth(oidc), signal: AbortSignal.timeout(8000), cache: "no-store" });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { balance?: string; total_used?: string };
+    return { balance: Number(j.balance ?? NaN), used: Number(j.total_used ?? NaN) };
+  } catch {
+    return null;
+  }
+}
+
 async function post(path: string, body: unknown, oidc: string | null, timeoutMs: number) {
   const res = await fetch(`${BASE}${path}`, {
     method: "POST",
