@@ -31,15 +31,15 @@ export async function GET(req: Request) {
   if (g) return g;
   const url = new URL(req.url);
   const before = Number(url.searchParams.get("before"));
-  const all = url.searchParams.get("view") === "all";
+  const archive = url.searchParams.get("view") === "all";
   try {
-    const rows = (await listDesc("specimens", all ? "seq" : "number", PAGE + 1, Number.isFinite(before) && before > 0 ? before : undefined)) as Record<string, unknown>[];
+    const rows = (await listDesc("specimens", archive ? "seq" : "number", PAGE + 1, Number.isFinite(before) && before > 0 ? before : undefined)) as Record<string, unknown>[];
     const items = rows.slice(0, PAGE).map((d) => {
       const published = typeof d.number === "number";
       const conditions = (Array.isArray(d.conditions) ? d.conditions : []) as Condition[];
       const created = d.createdAt instanceof Date ? d.createdAt.getTime() : Date.parse(String(d.createdAt ?? ""));
       // pictures published before the archive existed get their place in it
-      if (!all && typeof d.seq !== "number" && Number.isFinite(created)) patch("specimens", String(d.id), { seq: created }).catch(() => {});
+      if (!archive && typeof d.seq !== "number" && Number.isFinite(created)) patch("specimens", String(d.id), { seq: created }).catch(() => {});
       return {
         id: String(d.id),
         number: published ? Number(d.number) : 0,
