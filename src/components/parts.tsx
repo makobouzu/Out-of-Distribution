@@ -247,7 +247,7 @@ function Top() {
   const t = useTick(2000);
   const rows = PROCS.map(([pid, u, cpu, mem, cmd], i) => {
     const j = t === 0 ? 0 : Math.sin(t * 1.7 + i * 2.3) * (cpu > 50 ? 6 : cpu * 0.8 + 0.3);
-    return [pid, u, Math.max(0, cpu + j), mem, cmd] as const;
+    return [pid, u, Math.min(99.9, Math.max(0, cpu + j)), mem, cmd] as const;
   }).sort((a, b) => b[2] - a[2]);
   return (
     <pre>

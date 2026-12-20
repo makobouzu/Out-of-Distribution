@@ -58,9 +58,6 @@ const en = {
   inspectedBy: "Inspected by",
   disputed: "you overruled the inspector",
   remix: "Remix",
-  report: "Report",
-  reported: "Reported",
-  reportConfirm: "Report this picture as inappropriate?",
 
   errors: {
     rejected: "This order cannot be drawn here. Try another.",
@@ -143,9 +140,6 @@ const ja: typeof en = {
   inspectedBy: "検品したAI",
   disputed: "あなたが判定を覆した",
   remix: "リミックス",
-  report: "通報",
-  reported: "通報しました",
-  reportConfirm: "この絵を不適切として通報しますか?",
 
   errors: {
     rejected: "この注文はここでは描けません。別の注文をどうぞ。",

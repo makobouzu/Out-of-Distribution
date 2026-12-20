@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getOne, imgSrc, listPage, report, type Page } from "@/lib/client";
+import { getOne, imgSrc, listPage, type Page } from "@/lib/client";
 import { cardById } from "@/lib/cards";
 import { type Dict, pad } from "@/lib/i18n";
 import type { Lang, Specimen } from "@/lib/types";
@@ -22,7 +22,6 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
   const [page, setPage] = useState<Page | null>(null);
   const [failed, setFailed] = useState(false);
   const [detail, setDetail] = useState<Specimen | null>(null);
-  const [reported, setReported] = useState<Set<string>>(new Set());
   const before = cursors[cursors.length - 1];
 
   useEffect(() => {
@@ -58,7 +57,6 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
     const title = lang === "ja" ? detail.titleJa : detail.titleEn;
     const date = detail.createdAt.slice(0, 10);
     const card = cardById(detail.card);
-    const isReported = reported.has(detail.id);
     return (
       <section className="detail">
         <Plate src={imgSrc(detail.id)} alt={title} />
@@ -86,19 +84,9 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
           </div>
         </dl>
         <div className="foot">
-          <div className="actions three">
+          <div className="actions two">
             <button className="ghost" onClick={() => onOpen(undefined)}>
               {t.back}
-            </button>
-            <button
-              className="ghost"
-              disabled={isReported}
-              onClick={() => {
-                if (!confirm(t.reportConfirm)) return;
-                report(detail.id).finally(() => setReported((s) => new Set(s).add(detail.id)));
-              }}
-            >
-              {isReported ? t.reported : t.report}
             </button>
             <button className="primary" onClick={() => onRemix(detail)}>
               {t.remix}

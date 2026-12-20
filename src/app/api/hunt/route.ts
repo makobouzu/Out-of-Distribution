@@ -64,7 +64,6 @@ export async function POST(req: Request) {
           judgeModel: JUDGE_MODEL,
           createdAt: new Date(),
           claimHash: hashClaim(claim),
-          reports: 0,
           expireAt,
         });
         } catch (e) {

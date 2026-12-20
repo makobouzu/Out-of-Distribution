@@ -246,10 +246,11 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 @media (max-width: 759px) {
   .desk { bottom: 8px; height: auto; }
   .main { margin-left: 24px; }
-  .perf { left: 0; top: 152px; }
-  .cardsWin { left: 0; top: 280px; }
-  .spheres { left: 0; right: auto; top: auto; bottom: 168px; }
-  .topWin { left: 0; bottom: 8px; }
+  /* scattered: some hang off the screen edge, none line up */
+  .perf { left: -72px; top: 136px; }
+  .cardsWin { left: 8px; top: 264px; }
+  .spheres { left: -136px; right: auto; top: auto; bottom: 232px; }
+  .topWin { left: -24px; bottom: -56px; }
 }
 @media (min-width: 760px) {
   .app { padding-left: 24px; padding-right: 24px; }
@@ -263,3 +264,18 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ---------------------------------------------------------------- admin (scrolls; not part of the artwork) */
+.admin { position: fixed; inset: 0; overflow: auto; padding: 16px; }
+.adminWin { max-width: 1040px; margin: 0 auto; }
+.adminLogin { display: grid; gap: 16px; padding: 24px; max-width: 360px; }
+.adminLogin label { display: grid; gap: 8px; font-size: 12px; line-height: 16px; }
+.adminLogin input { height: 40px; padding: 0 8px; border: 2px solid var(--ink); font: inherit; font-size: 16px; background: var(--paper); }
+.adminMsg { padding: 16px; }
+.adminGrid { list-style: none; margin: 0; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 16px; }
+.adminGrid li { display: grid; gap: 8px; align-content: start; font-size: 12px; line-height: 16px; }
+.adminGrid img, .adminBlank { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 2px solid var(--ink); background: var(--paper); }
+.adminGrid li.off img { opacity: 0.3; }
+.adminGrid span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
+.adminGrid button { min-height: 32px; border-radius: 8px; font-size: 12px; }
+.adminMore { display: block; margin: 0 auto 16px; width: 160px; }

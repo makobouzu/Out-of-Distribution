@@ -60,8 +60,4 @@ export async function getOne(id: string): Promise<Specimen | null> {
   return ((await res.json()) as { item: Specimen }).item;
 }
 
-export async function report(id: string) {
-  await fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-}
-
 export const imgSrc = (id: string) => `/api/img/${encodeURIComponent(id)}`;
