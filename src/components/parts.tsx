@@ -137,30 +137,23 @@ export function Desk({ count, phase }: { count: number | null; phase: DeskPhase 
   return (
     <div className={`desk at-${phase}`} aria-hidden>
       <DeskWin cls="console" title="Shell Tool 1.1">
-        <pre>{consoleText(phase, count, clock)}</pre>
+        <Typed text={consoleText(phase, count, clock)} restart={phase} />
       </DeskWin>
       <DeskWin cls="clock" title="Clock Tool 1.1">
         <pre>{clock}</pre>
       </DeskWin>
-      {/* more windows, only on wide screens */}
-      <DeskWin cls="wide perf" title="Perf Meter 1.1">
+      <DeskWin cls="perf" title="Perf Meter 1.1">
         <Perf />
       </DeskWin>
-      <DeskWin cls="wide cardsWin" title="Text Tool 1.1 - ~/cards">
-        <pre>{CARDS.map((c) => `-rw-r--r--  1 ood  ${String(c.en.hint.length * 37).padStart(5)}  ${c.id}.txt`).join("\n")}</pre>
+      <DeskWin cls="cardsWin" title="Text Tool 1.1 - ~/cards">
+        <Listing />
       </DeskWin>
-      <DeskWin cls="wide spheres" title="Graphics Tool 1.1">
+      <DeskWin cls="spheres" title="Graphics Tool 1.1">
         <pre>$ spheresdemo</pre>
         <Spheres />
       </DeskWin>
-      <DeskWin cls="wide topWin" title="Shell Tool 1.1 - top">
-        <pre>{`$ top -b -n 1 | head
-  PID USER  %CPU %MEM COMMAND
- 4127 ood   97.3 31.2 draw
- 4128 ood    2.1  8.4 inspect
-  812 ood    0.4  1.1 clocktool
-  640 root   0.1  0.6 sunview
-    1 root   0.0  0.1 init`}</pre>
+      <DeskWin cls="topWin" title="Shell Tool 1.1 - top">
+        <Top />
       </DeskWin>
     </div>
   );
@@ -197,6 +190,74 @@ function DeskWin({ cls, title, children }: { cls: string; title: string; childre
   );
 }
 
+/** Ticks every `ms` while the tab is visible; never ticks when the visitor prefers reduced motion. */
+function useTick(ms: number) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => !document.hidden && setN((x) => x + 1), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return n;
+}
+
+/** Shell output typed out again on every screen, then a blinking cursor. */
+function Typed({ text, restart }: { text: string; restart: string }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setN(1e4);
+    setN(0);
+    const id = setInterval(() => setN((x) => (x > 1e3 ? (clearInterval(id), x) : x + 3)), 24);
+    return () => clearInterval(id);
+  }, [restart]);
+  return (
+    <pre>
+      {text.slice(0, n)}
+      <i className="tcur" />
+    </pre>
+  );
+}
+
+/** The card files, with a selection bar walking down the list. */
+function Listing() {
+  const t = useTick(900);
+  const sel = t % CARDS.length;
+  return (
+    <pre>
+      {CARDS.map((c, i) => (
+        <span key={c.id} className={i === sel ? "sel" : undefined}>
+          {`-rw-r--r--  1 ood  ${String(c.en.hint.length * 37).padStart(5)}  ${c.id}.txt`}
+          {"\n"}
+        </span>
+      ))}
+    </pre>
+  );
+}
+
+/** A process list that refreshes every two seconds. */
+const PROCS: [number, string, number, number, string][] = [
+  [4127, "ood ", 96, 31.2, "draw"],
+  [4128, "ood ", 2.1, 8.4, "inspect"],
+  [812, "ood ", 0.4, 1.1, "clocktool"],
+  [640, "root", 0.2, 0.6, "sunview"],
+  [903, "ood ", 0.1, 0.9, "perfmeter"],
+  [1, "root", 0.0, 0.1, "init"],
+];
+function Top() {
+  const t = useTick(2000);
+  const rows = PROCS.map(([pid, u, cpu, mem, cmd], i) => {
+    const j = t === 0 ? 0 : Math.sin(t * 1.7 + i * 2.3) * (cpu > 50 ? 6 : cpu * 0.8 + 0.3);
+    return [pid, u, Math.max(0, cpu + j), mem, cmd] as const;
+  }).sort((a, b) => b[2] - a[2]);
+  return (
+    <pre>
+      {`$ top -b -n 1 | head
+  PID USER  %CPU %MEM COMMAND
+${rows.map(([pid, u, cpu, mem, cmd]) => `${String(pid).padStart(5)} ${u}  ${cpu.toFixed(1).padStart(4)} ${mem.toFixed(1).padStart(4)} ${cmd}`).join("\n")}`}
+    </pre>
+  );
+}
+
 /** A small load graph, like the old performance meter. One step per second. */
 function Perf() {
   const [pts, setPts] = useState<number[]>(() => Array.from({ length: 40 }, (_, i) => 0.3 + 0.2 * Math.sin(i / 3)));
@@ -212,9 +273,10 @@ function Perf() {
   );
 }
 
-/** Three dithered spheres drawn once on a small canvas. */
+/** Three dithered spheres under a slowly circling light, redrawn a few times a second. */
 function Spheres() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const t = useTick(150);
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
@@ -222,6 +284,7 @@ function Spheres() {
     c.width = w;
     c.height = h;
     const g = new Float32Array(w * h).fill(0.88);
+    const a = -2.27 + 0.8 * Math.sin(t * 0.05), lx = 0.78 * Math.cos(a), ly = 0.78 * Math.sin(a);
     const balls = [
       [60, 64, 44],
       [128, 56, 36],
@@ -233,7 +296,7 @@ function Spheres() {
           const dx = (x - cx) / r, dy = (y - cy) / r, d = dx * dx + dy * dy;
           if (d > 1) continue;
           const z = Math.sqrt(1 - d);
-          const l = Math.max(0, -0.5 * dx - 0.6 * dy + 0.62 * z);
+          const l = Math.max(0, lx * dx + ly * dy + 0.62 * z);
           g[y * w + x] = Math.min(1, 0.05 + l * 1.05);
         }
     const img = c.getContext("2d")!.createImageData(w, h);
@@ -249,6 +312,6 @@ function Spheres() {
         img.data.set([k, k, k, 255], i * 4);
       }
     c.getContext("2d")!.putImageData(img, 0, 0);
-  }, []);
+  }, [t]);
   return <canvas ref={ref} className="sphereCanvas" />;
 }
