@@ -83,9 +83,9 @@ const en = {
 
   aboutTitle: "Out of Distribution",
   aboutBody: [
-    "Generative AI has become remarkably good at drawing whatever it is asked for. Yet there are still things it cannot draw: a clock at 4:37, a glass filled to the brim, a hand with six fingers. Outside the distribution of what it has seen, it quietly falls back on the familiar version.",
-    "Out of Distribution is a field guide for catching those mistakes. You write the order; one machine draws it, and a second machine inspects the picture against your order, line by line. A picture that misses becomes a specimen, labelled with the model that failed and the day it happened. The inspector can be wrong too, so you may overrule it, or add what it missed.",
-    "Collected together, the specimens map what AI is good at and what it still cannot do. Models improve; a specimen that one day gets drawn correctly will mark the day the edge of the distribution moved.",
+    "Image generation models can now render what a text prompt describes with remarkable accuracy. Yet some things remain beyond them: a clock showing 4:37, a glass filled to the brim, a hand with six fingers. Given a prompt that lies outside the distribution of their training data, they tend to output the typical image at the centre of that distribution rather than what was asked.",
+    "This work is a field guide for collecting those failures. The viewer writes an order, an image generation model draws it, and a separate vision-language model inspects the picture against each condition of the order. Pictures that fail a condition are registered as specimens, together with the model name and the date. Since the inspecting model can also be wrong, the viewer may overrule its verdict or add errors it overlooked.",
+    "The accumulated specimens are an attempt to describe, empirically, what generative AI is good at and what it is not. When models are updated and a former specimen comes to be drawn correctly, the record will show that the boundary of the distribution has moved.",
   ],
   credits: "Makoto Amano, 2026",
 };
@@ -169,9 +169,9 @@ const ja: typeof en = {
 
   aboutTitle: "Out of Distribution",
   aboutBody: [
-    "生成AIは、言われたものをうまく描くことが得意になった。しかし、いまだに描けないものがある。4時37分の時計、縁までなみなみ注がれたグラス、指が6本の手。学習した分布の外にあるものを頼むと、AIは黙って見慣れた方を描いてしまう。",
-    "本作品は、その描き損じを捕まえに行くための図鑑である。注文を書くのは鑑賞者で、ひとつの機械が描き、もうひとつの機械が注文と一行ずつ照らし合わせて検品する。描き損じた絵は、失敗したモデル名と日付とともに標本として登録される。検品する機械もまた間違えるため、鑑賞者はその判定を覆し、見落としを書き足すことができる。",
-    "標本を集めていくことで、AIが何を得意とし、何を苦手としているのかが浮かび上がる。モデルは進歩する。いつか正しく描かれるようになった標本は、分布の端が動いた日を記録することになる。",
+    "画像生成AIは、テキストで指示された内容を高い精度で描画できるようになった。しかし、いまだに描けないものも存在する。4時37分を指す時計、縁まで満たされたグラス、6本指の手。学習データの分布から外れた(Out of Distribution)指示に対して、モデルは指示内容よりも、分布の中心にある典型的な像を優先して出力する傾向がある。",
+    "本作品は、その描き損じを採集するための図鑑である。鑑賞者が注文文を書き、画像生成モデルが描画し、別の視覚言語モデルが注文の各条件と画像を照合して検品する。条件を満たさなかった画像は、モデル名と日付とともに標本として登録される。検品を担うモデルもまた誤りうるため、鑑賞者はその判定を覆し、見落とされた誤りを追記することができる。",
+    "標本の蓄積は、生成AIが何を得意とし、何を苦手としているのかを経験的に記述する試みである。モデルが更新され、かつての標本が正しく描かれるようになったとき、その記録は分布の境界が移動したことを示すことになる。",
   ],
   credits: "Makoto Amano, 2026",
 };
