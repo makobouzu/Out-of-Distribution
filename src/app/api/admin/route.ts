@@ -2,6 +2,7 @@ import { dbEnabled, get, getMany, listDesc, patch, upsert } from "@/lib/server/f
 import { adminHeaders, checkAdmin } from "@/lib/server/admin";
 import { sameOrigin } from "@/lib/server/guard";
 import { LISTED_FIELDS, MODELS, TEXT_USD, modelById } from "@/lib/models";
+import { missCount, type Condition } from "@/lib/types";
 import { credits } from "@/lib/server/gateway";
 import { usdJpy } from "@/lib/server/fx";
 import { limitFor, modelLimits, today } from "@/lib/server/guard";
@@ -21,21 +22,39 @@ function gate(req: Request) {
   return null;
 }
 
-/** GET ?before=<number> → every published specimen (shown and hidden), newest first. */
+/**
+ * GET ?before=<number>[&view=all] → published specimens (shown and hidden) by number, newest first;
+ * with view=all, every picture ever drawn (published or not) by time of drawing.
+ */
 export async function GET(req: Request) {
   const g = gate(req);
   if (g) return g;
-  const before = Number(new URL(req.url).searchParams.get("before"));
+  const url = new URL(req.url);
+  const before = Number(url.searchParams.get("before"));
+  const all = url.searchParams.get("view") === "all";
   try {
-    const rows = await listDesc("specimens", "number", PAGE + 1, Number.isFinite(before) && before > 0 ? before : undefined);
-    const items = (rows as Record<string, unknown>[]).slice(0, PAGE).map((d) => ({
-      id: String(d.id),
-      number: Number(d.number),
-      order: String(d.order ?? ""),
-      titleEn: String(d.titleEn ?? ""),
-      hidden: d.hidden === true || typeof d.listed !== "number",
-      publishedAt: String(d.publishedAt ?? ""),
-    }));
+    const rows = (await listDesc("specimens", all ? "seq" : "number", PAGE + 1, Number.isFinite(before) && before > 0 ? before : undefined)) as Record<string, unknown>[];
+    const items = rows.slice(0, PAGE).map((d) => {
+      const published = typeof d.number === "number";
+      const conditions = (Array.isArray(d.conditions) ? d.conditions : []) as Condition[];
+      const created = d.createdAt instanceof Date ? d.createdAt.getTime() : Date.parse(String(d.createdAt ?? ""));
+      // pictures published before the archive existed get their place in it
+      if (!all && typeof d.seq !== "number" && Number.isFinite(created)) patch("specimens", String(d.id), { seq: created }).catch(() => {});
+      return {
+        id: String(d.id),
+        number: published ? Number(d.number) : 0,
+        seq: Number(d.seq ?? created ?? 0),
+        order: String(d.order ?? ""),
+        titleEn: String(d.titleEn ?? ""),
+        titleJa: String(d.titleJa ?? ""),
+        model: modelById(d.model)?.name ?? String(d.model ?? ""),
+        published,
+        hidden: published && (d.hidden === true || typeof d.listed !== "number"),
+        // misses as the guide counts them (with visitors' corrections) once published, the inspector's alone before that
+        miss: published ? Number(d.miss ?? 0) : typeof d.judgedMiss === "number" ? d.judgedMiss : missCount(conditions),
+        createdAt: Number.isFinite(created) ? new Date(created).toISOString() : "",
+      };
+    });
     if (before) return out({ items, more: rows.length > PAGE });
     // history: the last 62 days one by one, and the last 24 months
     const now = new Date(Date.now() + 9 * 3600_000);

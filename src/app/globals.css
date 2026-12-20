@@ -319,10 +319,16 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .adminLogin label { display: grid; gap: 8px; font-size: 12px; line-height: 16px; }
 .adminLogin input { height: 40px; padding: 0 8px; border: 2px solid var(--ink); font: inherit; font-size: 16px; background: var(--paper); }
 .adminMsg { padding: 16px; }
-.adminGrid { list-style: none; margin: 0; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 16px; }
+.adminGrid { list-style: none; margin: 0; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 16px; }
 .adminGrid li { display: grid; gap: 8px; align-content: start; font-size: 12px; line-height: 16px; }
 .adminGrid img, .adminBlank { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 2px solid var(--ink); background: var(--paper); }
-.adminGrid li.off img { opacity: 0.3; }
+.adminGrid li.off img { opacity: 0.45; }
+.adminView { display: flex; gap: 8px; padding: 16px 16px 0; }
+.adminView button { padding: 4px 12px; font-size: 12px; line-height: 16px; border: 1px solid var(--ink); }
+.adminView button.on { background: var(--ink); color: var(--paper); }
+.adminGrid .tags { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; overflow: visible; }
+.adminGrid .tag { font-style: normal; padding: 0 4px; border: 1px solid var(--ink); font-size: 12px; line-height: 16px; }
+.adminGrid .tag.on, .adminGrid .tag.miss { background: var(--ink); color: var(--paper); }
 .adminGrid span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
 .adminGrid button { min-height: 32px; border-radius: 8px; font-size: 12px; }
 .adminMore { display: block; margin: 0 auto 16px; width: 160px; }

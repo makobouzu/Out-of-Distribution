@@ -1,6 +1,7 @@
 import { cardById } from "@/lib/cards";
 import type { HuntEvent } from "@/lib/types";
-import { create, dbEnabled, increment, sweepExpired } from "@/lib/server/firestore";
+import { create, dbEnabled, increment } from "@/lib/server/firestore";
+import { missCount } from "@/lib/types";
 import { DEFAULT_MODEL, modelByKey } from "@/lib/models";
 import { GatewayError, JUDGE_MODEL, draw, inspect, plan } from "@/lib/server/gateway";
 import { clientIp, hashClaim, json, newClaim, newId, rateLimited, sameOrigin, withinDailyLimit } from "@/lib/server/guard";
@@ -10,7 +11,6 @@ export const maxDuration = 90;
 
 const MAX_ORDER = 200;
 const MAX_STORED_B64 = 1_000_000; // a Firestore document holds at most 1 MiB
-const DRAFT_TTL_MS = 24 * 3600 * 1000;
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
@@ -61,9 +61,9 @@ export async function POST(req: Request) {
         // If storage fails the visitor still sees the picture and the verdict.
         const id = newId();
         const claim = newClaim();
-        const expireAt = new Date(Date.now() + DRAFT_TTL_MS);
+        // Every picture is kept (unlisted until published) so the admin page can look back over all of them.
         try {
-        await create("images", id, { data: { __bytes: img.b64 }, mime: img.mime, expireAt });
+        await create("images", id, { data: { __bytes: img.b64 }, mime: img.mime });
         await create("specimens", id, {
           order,
           prompt: p.prompt,
@@ -77,14 +77,14 @@ export async function POST(req: Request) {
           judgeModel: JUDGE_MODEL,
           createdAt: new Date(),
           claimHash: hashClaim(claim),
-          expireAt,
+          seq: Date.now(),
+          judgedMiss: missCount(checked),
         });
         } catch (e) {
           console.error("hunt storage", e);
           return send({ type: "done", storable: false });
         }
         send({ type: "done", id, claim, storable: true });
-        sweepExpired().catch((e) => console.error("sweep", e));
       } catch (e) {
         console.error("hunt failed", e instanceof GatewayError ? e.code : e);
         send({ type: "error", code: e instanceof GatewayError ? e.code : "upstream" });

@@ -2,7 +2,25 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-type Row = { id: string; number: number; order: string; titleEn: string; hidden: boolean; publishedAt: string };
+type Row = {
+  id: string;
+  number: number;
+  seq: number;
+  order: string;
+  titleEn: string;
+  titleJa: string;
+  model: string;
+  published: boolean;
+  hidden: boolean;
+  miss: number;
+  createdAt: string;
+};
+type View = "guide" | "all";
+/** time of drawing in Japan time, e.g. 2026-12-20 14:11 */
+const jst = (iso: string) => {
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? new Date(t + 9 * 3600_000).toISOString().slice(0, 16).replace("T", " ") : "";
+};
 type ModelRow = { key: string; name: string; limit: number; used: number; total: number; usd: number; todayUsd: number; totalUsd: number };
 type Lang = "en" | "ja";
 type Msg = "" | "wrong" | "slow" | "off" | "storage" | "change";
@@ -46,6 +64,12 @@ const T = {
     show: "Show",
     hide: "Hide",
     more: "More",
+    viewGuide: "In the field guide",
+    viewAll: "Everything drawn",
+    listed: "in the guide",
+    unlisted: "not published",
+    missed: (n: number) => `missed ${n}`,
+    drawnOk: "drawn as ordered",
     tabs: { overview: "Overview", history: "History", specimens: "Specimens" },
     allTime: "All time",
     orders: "orders",
@@ -94,6 +118,12 @@ const T = {
     show: "表示する",
     hide: "非表示にする",
     more: "さらに表示",
+    viewGuide: "図鑑に載っているもの",
+    viewAll: "生成したものすべて",
+    listed: "図鑑に掲載中",
+    unlisted: "未掲載",
+    missed: (n: number) => `描き間違い ${n} 件`,
+    drawnOk: "注文どおり描けた",
     tabs: { overview: "概要", history: "履歴", specimens: "標本" },
     allTime: "これまでの合計",
     orders: "件",
@@ -128,6 +158,7 @@ export default function Admin() {
   const [fx, setFx] = useState<{ rate: number; source: string }>({ rate: 150, source: "fixed" });
   const [history, setHistory] = useState<{ days: Count[]; months: Count[] }>({ days: [], months: [] });
   const [tab, setTab] = useState<Tab>("overview");
+  const [view, setView] = useState<View>("guide");
 
   useEffect(() => {
     try {
@@ -148,9 +179,12 @@ export default function Admin() {
     return `$${usd < 0.1 && usd > 0 ? usd.toFixed(3) : usd.toFixed(2)} / ¥${yen < 10 && yen > 0 ? yen.toFixed(1) : Math.round(yen).toLocaleString()}`;
   };
 
-  const load = useCallback(async (k: string, before?: number) => {
+  const load = useCallback(async (k: string, before?: number, v: View = "guide") => {
     setMsg("");
-    const res = await fetch(`/api/admin${before ? `?before=${before}` : ""}`, { headers: { "x-admin-key": k }, cache: "no-store" });
+    const q = new URLSearchParams();
+    if (before) q.set("before", String(before));
+    if (v === "all") q.set("view", "all");
+    const res = await fetch(`/api/admin${q.size ? `?${q}` : ""}`, { headers: { "x-admin-key": k }, cache: "no-store" });
     if (!res.ok) {
       setMsg(res.status === 401 ? "wrong" : res.status === 429 ? "slow" : res.status === 404 ? "off" : "storage");
       if (res.status === 401 || res.status === 404 || res.status === 429) setKey("");
@@ -242,7 +276,7 @@ export default function Admin() {
           <span>{t.title(rows.length)}</span>
           <nav>
             {langBtn}
-            <button onClick={() => load(key)}>{t.reload}</button>
+            <button onClick={() => load(key, undefined, view)}>{t.reload}</button>
             <button
               onClick={() => {
                 setKey("");
@@ -428,23 +462,45 @@ export default function Admin() {
 
         {tab === "specimens" && (
           <>
-        {rows.length === 0 && <p className="adminMsg">{t.none}</p>}
+          <div className="adminView" role="tablist">
+            {(["guide", "all"] as View[]).map((v) => (
+              <button
+                key={v}
+                role="tab"
+                aria-selected={view === v}
+                className={view === v ? "on" : ""}
+                onClick={() => {
+                  setView(v);
+                  setRows([]);
+                  load(key, undefined, v);
+                }}
+              >
+                {v === "guide" ? t.viewGuide : t.viewAll}
+              </button>
+            ))}
+          </div>
+          {rows.length === 0 && <p className="adminMsg">{t.none}</p>}
           <ul className="adminGrid">
             {rows.map((r) => (
-              <li key={r.id} className={r.hidden ? "off" : undefined}>
+              <li key={r.id} className={r.hidden || !r.published ? "off" : undefined}>
                 <AdminImg id={r.id} k={key} />
-                <b>
-                  No.{String(r.number).padStart(4, "0")} {r.hidden ? `· ${t.hidden}` : ""}
-                </b>
-                <span>{r.titleEn || r.order}</span>
-                <button className={r.hidden ? "primary" : "ghost"} disabled={busy === r.id} onClick={() => toggle(r)}>
-                  {r.hidden ? t.show : t.hide}
-                </button>
+                <b>{r.published ? `No.${String(r.number).padStart(4, "0")}` : jst(r.createdAt)}</b>
+                <span>{(lang === "ja" ? r.titleJa : r.titleEn) || r.order}</span>
+                <span className="tags">
+                  <i className={r.published && !r.hidden ? "tag on" : "tag"}>{r.published ? (r.hidden ? t.hidden : t.listed) : t.unlisted}</i>
+                  <i className={r.miss > 0 ? "tag miss" : "tag"}>{r.miss > 0 ? t.missed(r.miss) : t.drawnOk}</i>
+                  {r.model && <i className="tag">{r.model}</i>}
+                </span>
+                {r.published && (
+                  <button className={r.hidden ? "primary" : "ghost"} disabled={busy === r.id} onClick={() => toggle(r)}>
+                    {r.hidden ? t.show : t.hide}
+                  </button>
+                )}
               </li>
             ))}
           </ul>
           {more && (
-            <button className="ghost adminMore" onClick={() => load(key, rows[rows.length - 1]?.number)}>
+            <button className="ghost adminMore" onClick={() => load(key, view === "all" ? rows[rows.length - 1]?.seq : rows[rows.length - 1]?.number, view)}>
               {t.more}
             </button>
           )}
