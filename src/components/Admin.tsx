@@ -15,7 +15,7 @@ const T = {
     password: "Password",
     open: "Open",
     reload: "Reload",
-    lock: "Lock",
+    lock: "Log out",
     title: (n: number) => `Admin · ${n} specimens`,
     msg: {
       wrong: "Wrong password.",
@@ -63,7 +63,7 @@ const T = {
     password: "パスワード",
     open: "開く",
     reload: "再読み込み",
-    lock: "ロック",
+    lock: "ログアウト",
     title: (n: number) => `管理画面 · 標本 ${n} 点`,
     msg: {
       wrong: "パスワードが違います。",
