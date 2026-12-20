@@ -2,7 +2,7 @@ import type { Lang } from "./types";
 
 export const SITE_TITLE = "Out of Distribution";
 export const SITE_DESCRIPTION =
-  "Generative AI draws almost anything you ask for, but not everything. Catch its mistakes and build a field guide of what it can and still cannot draw.";
+  "Image generators can draw almost anything they are asked for, yet some things they still cannot draw. A field guide for catching their mistakes.";
 
 const en = {
   lang: "日本語",

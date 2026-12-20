@@ -8,18 +8,33 @@ import "./globals.css";
 const mono = Courier_Prime({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono", display: "swap" });
 const ja = BIZ_UDGothic({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-ja", display: "swap", preload: false });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+// the public address of the work (used for absolute OGP and canonical URLs)
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://out-of-distribution-jp.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  applicationName: SITE_TITLE,
+  authors: [{ name: "Makoto Amano", url: "https://www.mako-bouzu.com" }],
+  creator: "Makoto Amano",
+  publisher: "Makoto Amano",
+  keywords: ["image generation", "generative AI", "out of distribution", "media art", "web art", "Makoto Amano"],
+  category: "art",
   alternates: { canonical: "/" },
-  openGraph: { title: SITE_TITLE, description: SITE_DESCRIPTION, url: "/", type: "website", siteName: SITE_TITLE, locale: "en_US" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    type: "website",
+    siteName: SITE_TITLE,
+    locale: "en_US",
+    alternateLocale: ["ja_JP"],
+  },
   twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
   appleWebApp: { capable: true, title: SITE_TITLE, statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
