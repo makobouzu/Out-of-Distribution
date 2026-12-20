@@ -94,14 +94,24 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .count { font-size: 12px; line-height: 16px; }
 
 /* ---------------------------------------------------------------- model choice (order) */
-.modelPick { flex: none; display: grid; gap: 4px; }
-.selectBox { position: relative; display: block; }
-.selectBox select { width: 100%; height: 40px; padding: 0 32px 0 8px; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; }
-.selectBox::after { content: "▾"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 12px; }
-.modelFilter { flex: none; display: grid; grid-template-columns: minmax(0, 240px) auto; gap: 8px; align-items: center; justify-content: start; }
+.modelPick { flex: none; position: relative; z-index: 3; display: grid; gap: 4px; }
+/* single-choice menu, drawn like the rest of the screen */
+.pick { position: relative; }
+.pickBtn { width: 100%; min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; text-align: left; border: 2px solid var(--ink); background: var(--paper); }
+.pick.open .pickBtn, .pickBtn:active { background: var(--ink); color: var(--paper); }
+.pickVal { min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.pickVal b, .pickMenu b { font-size: 12px; line-height: 16px; white-space: nowrap; }
+.pickVal small, .pickMenu small { font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.8; }
+.pickArrow { font-size: 12px; }
+.pickMenu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; margin: 0; padding: 0; list-style: none; border: 2px solid var(--ink); background: var(--paper); box-shadow: 4px 4px 0 var(--ink); }
+.pickMenu li { display: flex; align-items: baseline; gap: 8px; padding: 8px; cursor: default; }
+.pickMenu li + li { border-top: 1px dotted var(--ink); }
+.pickMenu li.hi { background: var(--ink); color: var(--paper); }
+.pickMenu li.off { opacity: 0.4; }
+.pickMark { width: 12px; font-size: 12px; line-height: 16px; }
+.modelFilter { flex: none; position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 240px) auto; gap: 8px; align-items: center; justify-content: start; }
 .modelFilter small { font-size: 12px; line-height: 16px; }
-.modelFilter .selectBox select { height: 32px; font-size: 16px; }
-.modelLabel { font-size: 12px; line-height: 16px; }
+.modelFilter .modelLabel { font-size: 12px; line-height: 16px; }
 .drawnBy { font-size: 12px; line-height: 16px; }
 
 /* ---------------------------------------------------------------- deck */

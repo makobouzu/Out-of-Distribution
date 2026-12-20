@@ -10,7 +10,7 @@ import { dict } from "@/lib/i18n";
 import type { Condition, Lang } from "@/lib/types";
 import { missCount } from "@/lib/types";
 import Guide from "./Guide";
-import { Checks, Desk, Plate, Stamp } from "./parts";
+import { Checks, Desk, Pick, Plate, Stamp } from "./parts";
 
 type Phase = "intro" | "deck" | "order" | "work" | "verdict" | "guide";
 type Run = {
@@ -308,18 +308,15 @@ export default function App() {
               <h2>{t.orderTitle}</h2>
               <p>{remixOf ? t.remixing(remixOf.number) : card ? cardById(card)?.[lang].name : ""}</p>
             </div>
-            <label className="modelPick">
+            <div className="modelPick">
               <span className="modelLabel">{t.orderTo}</span>
-              <span className="selectBox">
-                <select value={modelKey} onChange={(e) => pickModel(e.target.value as ModelKey)}>
-                  {MODELS.map((m) => (
-                    <option key={m.key} value={m.key} disabled={left[m.key] === 0}>
-                      {m.name} · {left[m.key] === 0 ? t.soldOut : m.maker}
-                    </option>
-                  ))}
-                </select>
-              </span>
-            </label>
+              <Pick
+                label={t.orderTo}
+                value={modelKey}
+                onChange={pickModel}
+                options={MODELS.map((m) => ({ value: m.key, label: m.name, note: left[m.key] === 0 ? t.soldOut : m.maker, disabled: left[m.key] === 0 }))}
+              />
+            </div>
             <label className="orderBox">
               <textarea
                 value={order}

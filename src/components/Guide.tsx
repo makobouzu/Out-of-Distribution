@@ -9,7 +9,7 @@ import { cardById } from "@/lib/cards";
 import { type Dict, pad } from "@/lib/i18n";
 import type { Lang, Specimen } from "@/lib/types";
 import Dither from "./Dither";
-import { Checks, Plate } from "./parts";
+import { Checks, Pick, Plate } from "./parts";
 
 type Props = {
   lang: Lang;
@@ -114,26 +114,19 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
         <h2>{t.guideTitle}</h2>
         {latest !== undefined && !filter && <p>{t.collected(latest)}</p>}
       </div>
-      <label className="modelFilter">
-        <span className="selectBox">
-          <select
-            value={filter}
-            onChange={(e) => {
-              setFilter(e.target.value as ModelKey | "");
-              setCursors([undefined]);
-              setPage(null);
-            }}
-          >
-            <option value="">{t.allModels}</option>
-            {MODELS.map((m) => (
-              <option key={m.key} value={m.key}>
-                {m.name}
-              </option>
-            ))}
-          </select>
-        </span>
+      <div className="modelFilter">
+        <Pick
+          label={t.allModels}
+          value={filter}
+          onChange={(v) => {
+            setFilter(v);
+            setCursors([undefined]);
+            setPage(null);
+          }}
+          options={[{ value: "" as ModelKey | "", label: t.allModels }, ...MODELS.map((m) => ({ value: m.key as ModelKey | "", label: m.name, note: m.maker }))]}
+        />
         {filter && <small>{(() => { const st = stats.find((x) => x.key === filter); return st ? t.missRate(st.miss, st.n) : ""; })()}</small>}
-      </label>
+      </div>
 
       {failed ? (
         <p className="empty">{t.errors.default}</p>

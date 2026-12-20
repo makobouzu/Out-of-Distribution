@@ -324,3 +324,93 @@ function Spheres() {
   }, [t]);
   return <canvas ref={ref} className="sphereCanvas" />;
 }
+
+/** A single-choice menu in the workstation style (the browser's own select menu does not match the screen). */
+export function Pick<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: { value: T; label: string; note?: string; disabled?: boolean }[];
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const cur = options.find((o) => o.value === value) ?? options[0];
+  useEffect(() => {
+    if (!open) return;
+    setHi(Math.max(0, options.findIndex((o) => o.value === value)));
+    const close = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  const choose = (o: (typeof options)[number]) => {
+    if (o.disabled) return;
+    onChange(o.value);
+    setOpen(false);
+  };
+  const step = (d: number) => {
+    let i = hi;
+    for (let k = 0; k < options.length; k++) {
+      i = (i + d + options.length) % options.length;
+      if (!options[i].disabled) break;
+    }
+    setHi(i);
+  };
+  return (
+    <div
+      className={`pick${open ? " open" : ""}`}
+      ref={box}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") return setOpen(false);
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (!open) return setOpen(true);
+          return step(e.key === "ArrowDown" ? 1 : -1);
+        }
+        if ((e.key === "Enter" || e.key === " ") && open) {
+          e.preventDefault();
+          choose(options[hi]);
+        }
+      }}
+    >
+      <button type="button" className="pickBtn" aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}>
+        <span className="pickVal">
+          <b>{cur?.label}</b>
+          {cur?.note && <small>{cur.note}</small>}
+        </span>
+        <span className="pickArrow" aria-hidden>
+          ▾
+        </span>
+      </button>
+      {open && (
+        <ul className="pickMenu" role="listbox" aria-label={label}>
+          {options.map((o, i) => (
+            <li
+              key={o.value}
+              role="option"
+              aria-selected={o.value === value}
+              aria-disabled={o.disabled || undefined}
+              className={`${i === hi ? "hi" : ""}${o.disabled ? " off" : ""}`}
+              onPointerEnter={() => !o.disabled && setHi(i)}
+              onClick={() => choose(o)}
+            >
+              <span className="pickMark" aria-hidden>
+                {o.value === value ? "●" : "○"}
+              </span>
+              <b>{o.label}</b>
+              {o.note && <small>{o.note}</small>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
