@@ -54,24 +54,24 @@ export async function GET(req: Request) {
       getMany("counters", monthIds),
     ]);
     // counts per model; days from before models could be chosen only hold a total, and those were all FLUX
-    const pick = (d: Record<string, unknown>) => {
+    const pick = (d: Record<string, unknown>): Record<string, number> => {
       const n = Number(d.n ?? 0);
       const per: Record<string, number> = Object.fromEntries(MODELS.map((m) => [m.key, Number(d[m.key] ?? 0)]));
       const rest = n - Object.values(per).reduce((a, b) => a + b, 0);
       if (rest > 0) per.flux = (per.flux ?? 0) + rest;
       return { n, ...per };
     };
-    const dayRows = dayIds.filter((id) => days[id]).map((id) => ({ id: id.slice(4), ...pick(days[id]) }));
+    const dayRows: ({ id: string } & Record<string, number | string>)[] = dayIds.filter((id) => days[id]).map((id) => ({ id: id.slice(4), ...pick(days[id]) }));
     // a month is the larger of its own counter and the sum of its days (monthly counters started later)
     const monthRows = monthIds
       .map((id) => {
         const ym = id.slice(6);
-        const fromDays = dayRows.filter((d) => d.id.startsWith(ym));
+        const fromDays = dayRows.filter((d) => String(d.id).startsWith(ym));
         const sumDays: Record<string, number> = { n: 0 };
         for (const d of fromDays) for (const [k, v] of Object.entries(d)) if (k !== "id") sumDays[k] = (sumDays[k] ?? 0) + Number(v);
-        const own = months[id] ? pick(months[id]) : { n: 0 };
-        const row = (own.n ?? 0) >= sumDays.n ? own : sumDays;
-        return { id: ym, ...row };
+        const own: Record<string, number> = months[id] ? pick(months[id]) : { n: 0 };
+        const row: Record<string, number> = (own.n ?? 0) >= sumDays.n ? own : sumDays;
+        return { id: ym, ...row } as Record<string, number | string>;
       })
       .filter((m) => Number(m.n) > 0);
     const history = { days: dayRows, months: monthRows };

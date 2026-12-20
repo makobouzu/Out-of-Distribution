@@ -314,8 +314,9 @@ export default function App() {
                 label={t.orderTo}
                 value={modelKey}
                 onChange={pickModel}
-                options={MODELS.map((m) => ({ value: m.key, label: m.name, note: left[m.key] === 0 ? t.soldOut : m.maker, disabled: left[m.key] === 0 }))}
+                options={MODELS.filter((m) => left[m.key] !== 0).map((m) => ({ value: m.key, label: m.name, note: m.maker }))}
               />
+              {MODELS.every((m) => left[m.key] === 0) && <p className="note">{t.errors.closed_today}</p>}
             </div>
             <label className="orderBox">
               <textarea
