@@ -32,5 +32,5 @@ export async function GET(req: Request) {
 // Short shared cache: the guide changes slowly and this keeps Firestore reads low during exhibitions.
 const cached = (data: unknown) =>
   new Response(JSON.stringify(data), {
-    headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=0, s-maxage=20, stale-while-revalidate=60" },
+    headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=0, s-maxage=20, stale-while-revalidate=300" },
   });

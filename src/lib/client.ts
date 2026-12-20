@@ -60,4 +60,9 @@ export async function getOne(id: string): Promise<Specimen | null> {
   return ((await res.json()) as { item: Specimen }).item;
 }
 
-export const imgSrc = (id: string) => `/api/img/${encodeURIComponent(id)}`;
+/**
+ * Pictures go through Vercel's image optimisation: resized (384 px for the grid, 828 px for a page), converted to WebP
+ * and cached at the edge, so the field guide stays quick as it grows. The original lives at /api/img/<id>.
+ */
+export const imgSrc = (id: string, w: 384 | 828 = 828) =>
+  `/_next/image?url=${encodeURIComponent(`/api/img/${encodeURIComponent(id)}`)}&w=${w}&q=75`;

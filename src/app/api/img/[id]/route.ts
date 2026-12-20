@@ -17,7 +17,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     return new Response(new Uint8Array(Buffer.from(d.data, "base64")), {
       headers: {
         "Content-Type": mime,
-        "Cache-Control": "public, max-age=3600, s-maxage=3600",
+        "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=600",
         "X-Content-Type-Options": "nosniff",
       },
     });

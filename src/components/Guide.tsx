@@ -125,7 +125,7 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
           {items.map((s) => (
             <button key={s.id} className="tile" onClick={() => onOpen(s.id)}>
               <span className="tileImg">
-                <Dither src={imgSrc(s.id)} alt={lang === "ja" ? s.titleJa : s.titleEn} toggle={false} />
+                <Dither src={imgSrc(s.id, 384)} alt={lang === "ja" ? s.titleJa : s.titleEn} toggle={false} />
               </span>
               <span className="tileLabel">
                 <b>No. {pad(s.number)}</b>

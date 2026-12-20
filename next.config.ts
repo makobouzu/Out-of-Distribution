@@ -27,6 +27,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
+  // Field-guide pictures: resized and cached at the edge (see imgSrc in src/lib/client.ts)
+  images: {
+    localPatterns: [{ pathname: "/api/img/**" }],
+    formats: ["image/webp"],
+    minimumCacheTTL: 3600,
+  },
   async headers() {
     return [
       {

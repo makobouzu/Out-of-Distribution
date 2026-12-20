@@ -262,7 +262,7 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
   /* centred: the same gap on the left and right, and above and below */
   .main { margin: 48px 24px; }
   @media (max-height: 720px) { .main { margin: 40px 24px; } }
-  .actions.two { grid-template-columns: 1fr 1fr; }
+  .actions.two .primary, .actions.two .ghost { padding: 0 4px; }
   /* scattered: some hang off the screen edge, none line up */
   .perf { left: -72px; top: 136px; }
   .cardsWin { left: 8px; top: 264px; }
