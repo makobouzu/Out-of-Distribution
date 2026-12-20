@@ -167,6 +167,12 @@ let topZ = 1;
 function DeskWin({ cls, title, children }: { cls: string; title: string; children: ReactNode }) {
   const [off, setOff] = useState({ x: 0, y: 0 });
   const [z, setZ] = useState(0);
+  // A new arrangement on every visit (not on every screen): each window is nudged by a random amount on the 8 px grid.
+  useEffect(() => {
+    const wide = window.innerWidth >= 760;
+    const step = (r: number) => Math.round((Math.random() * 2 - 1) * (r / 8)) * 8;
+    setOff({ x: step(wide ? 96 : 48), y: step(wide ? 72 : 56) });
+  }, []);
   const drag = useRef<{ id: number; sx: number; sy: number; ox: number; oy: number } | null>(null);
   return (
     <div className={`win ${cls}`} style={{ translate: `${off.x}px ${off.y}px`, zIndex: z || undefined }}>
