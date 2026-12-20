@@ -2,7 +2,7 @@
 
 import type React from "react";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getOne, getStats, imgSrc, listPage, type ModelStat, type Page } from "@/lib/client";
 import { MODELS, modelById, type ModelKey } from "@/lib/models";
 import { cardById } from "@/lib/cards";
@@ -21,13 +21,16 @@ type Props = {
 };
 
 export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Props) {
-  const [cursors, setCursors] = useState<(number | undefined)[]>([undefined]);
+  // the guide is one long list, newest first; more is fetched as the visitor scrolls towards the end
   const [page, setPage] = useState<Page | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const savedScroll = useRef(0);
   const [failed, setFailed] = useState(false);
   const [detail, setDetail] = useState<Specimen | null>(null);
   const [filter, setFilter] = useState<ModelKey | "">("");
   const [stats, setStats] = useState<ModelStat[]>([]);
-  const before = cursors[cursors.length - 1];
 
   useEffect(() => {
     getStats().then(setStats);
@@ -36,13 +39,37 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
   useEffect(() => {
     let live = true;
     setFailed(false);
-    listPage(before, filter || undefined)
+    savedScroll.current = 0;
+    listPage(undefined, filter || undefined)
       .then((p) => live && setPage(p))
       .catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
-  }, [before, filter]);
+  }, [filter]);
+
+  const loadMore = useCallback(() => {
+    if (!page?.more || loadingMore || !page.items.length) return;
+    setLoadingMore(true);
+    listPage(page.items[page.items.length - 1].number, filter || undefined)
+      .then((p) => setPage((cur) => (cur ? { ...p, items: [...cur.items, ...p.items.filter((x) => !cur.items.some((y) => y.id === x.id))] } : p)))
+      .catch(() => {})
+      .finally(() => setLoadingMore(false));
+  }, [page, loadingMore, filter]);
+
+  // fetch the next page when the end of the list comes into view
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !scroller.current || detail) return;
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && loadMore(), { root: scroller.current, rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [loadMore, detail, page]);
+
+  // back from a specimen: return to the same place in the list
+  useLayoutEffect(() => {
+    if (!detail && scroller.current) scroller.current.scrollTop = savedScroll.current;
+  }, [detail]);
 
   useEffect(() => {
     if (!openId) return setDetail(null);
@@ -60,7 +87,7 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
   }, [openId, page, onOpen]);
 
   const items = page?.items ?? [];
-  const latest = cursors.length === 1 ? items[0]?.number : undefined;
+  const latest = items[0]?.number;
 
   if (detail) {
     const title = lang === "ja" ? detail.titleJa : detail.titleEn;
@@ -120,7 +147,6 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
           value={filter}
           onChange={(v) => {
             setFilter(v);
-            setCursors([undefined]);
             setPage(null);
           }}
           options={[{ value: "" as ModelKey | "", label: t.allModels }, ...MODELS.map((m) => ({ value: m.key as ModelKey | "", label: m.name, note: m.maker }))]}
@@ -141,6 +167,7 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
       ) : items.length === 0 ? (
         <p className="empty">{t.empty}</p>
       ) : (
+        <div className="gridScroll" ref={scroller} onScroll={(e) => (savedScroll.current = e.currentTarget.scrollTop)}>
         <div className="grid">
           {items.map((s) => (
             <button key={s.id} className="tile" onClick={() => onOpen(s.id)}>
@@ -157,20 +184,14 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
             <span key={`e${i}`} className="tile emptyTile" />
           ))}
         </div>
+        <div ref={sentinel} className="gridEnd" aria-hidden>
+          {page.more ? (loadingMore ? "…" : "") : items.length > 6 ? "— end —" : ""}
+        </div>
+        </div>
       )}
 
       <div className="foot">
-        <div className="actions three">
-          <button className="ghost" disabled={cursors.length === 1} onClick={() => setCursors((c) => c.slice(0, -1))}>
-            ‹ {t.newer}
-          </button>
-          <button
-            className="ghost"
-            disabled={!page?.more || !items.length}
-            onClick={() => setCursors((c) => [...c, items[items.length - 1].number])}
-          >
-            {t.older} ›
-          </button>
+        <div className="actions">
           <button className="primary" onClick={onHunt}>
             {t.huntShort}
           </button>

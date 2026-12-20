@@ -6,7 +6,7 @@ import { json } from "@/lib/server/guard";
 
 export const runtime = "nodejs";
 
-const PAGE = 6;
+const PAGE = 12;
 
 /**
  * GET ?before=<number>[&model=<key>] → a page of the field guide, newest first (optionally one model only).
