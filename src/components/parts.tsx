@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CARDS } from "@/lib/cards";
 import Dither from "./Dither";
 import type { Dict } from "@/lib/i18n";
@@ -148,6 +148,90 @@ export function Desk({ count, phase }: { count: number | null; phase: DeskPhase 
         </div>
         <pre>{clock}</pre>
       </div>
+      {/* more windows, only on wide screens */}
+      <div className="win wide perf">
+        <div className="titlebar">
+          <span>Perf Meter 1.1</span>
+        </div>
+        <Perf />
+      </div>
+      <div className="win wide cardsWin">
+        <div className="titlebar">
+          <span>Text Tool 1.1 - ~/cards</span>
+        </div>
+        <pre>{CARDS.map((c, i) => `-rw-r--r--  1 ood  ${String(c.en.hint.length * 37).padStart(5)}  ${c.id}.txt${i === 0 ? "" : ""}`).join("\n")}</pre>
+      </div>
+      <div className="win wide spheres">
+        <div className="titlebar">
+          <span>Graphics Tool 1.1</span>
+        </div>
+        <pre>$ spheresdemo</pre>
+        <Spheres />
+      </div>
+      <div className="wide icons">
+        {["draw", "inspect", "guide", "trash"].map((n) => (
+          <div key={n} className="icon">
+            <span className={`glyph g-${n}`} />
+            <span>{n}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
+}
+
+/** A small load graph, like the old performance meter. One step per second. */
+function Perf() {
+  const [pts, setPts] = useState<number[]>(() => Array.from({ length: 40 }, (_, i) => 0.3 + 0.2 * Math.sin(i / 3)));
+  useEffect(() => {
+    const id = setInterval(() => setPts((p) => [...p.slice(1), Math.min(1, Math.max(0.05, p[p.length - 1] + (Math.random() - 0.5) * 0.3))]), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <svg className="perfGraph" viewBox="0 0 160 48" preserveAspectRatio="none">
+      <text x="4" y="10">cpu</text>
+      <polyline fill="none" stroke="#000" strokeWidth="1.5" points={pts.map((v, i) => `${i * 4},${46 - v * 34}`).join(" ")} />
+    </svg>
+  );
+}
+
+/** Three dithered spheres drawn once on a small canvas. */
+function Spheres() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const w = 192, h = 128;
+    c.width = w;
+    c.height = h;
+    const g = new Float32Array(w * h).fill(0.88);
+    const balls = [
+      [60, 64, 44],
+      [128, 56, 36],
+      [150, 100, 22],
+    ];
+    for (const [cx, cy, r] of balls)
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const dx = (x - cx) / r, dy = (y - cy) / r, d = dx * dx + dy * dy;
+          if (d > 1) continue;
+          const z = Math.sqrt(1 - d);
+          const l = Math.max(0, -0.5 * dx - 0.6 * dy + 0.62 * z);
+          g[y * w + x] = Math.min(1, 0.05 + l * 1.05);
+        }
+    const img = c.getContext("2d")!.createImageData(w, h);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x, old = g[i], v = old < 0.5 ? 0 : 1, e = (old - v) / 8;
+        g[i] = v;
+        for (const [ox, oy] of [[1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]]) {
+          const X = x + ox, Y = y + oy;
+          if (X >= 0 && X < w && Y < h) g[Y * w + X] += e;
+        }
+        const k = v * 255;
+        img.data.set([k, k, k, 255], i * 4);
+      }
+    c.getContext("2d")!.putImageData(img, 0, 0);
+  }, []);
+  return <canvas ref={ref} className="sphereCanvas" />;
 }
