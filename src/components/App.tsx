@@ -435,15 +435,22 @@ export default function App() {
               <dd>
                 <a href="https://www.mako-bouzu.com" target="_blank" rel="noopener noreferrer">
                   Makoto Amano
-                </a>{" "}
+                </a>
+                <br />
                 (2026)
               </dd>
-              {t.toolCredits.map(([k, v]) => (
-                <Fragment key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </Fragment>
-              ))}
+              {t.toolCredits.map(([k, v]) => {
+                // a line break before the bracket, so names never wrap in odd places
+                const i = v.indexOf(" (");
+                return (
+                  <Fragment key={k}>
+                    <dt>{k}</dt>
+                    <dd>
+                      {i < 0 ? v : <>{v.slice(0, i)}<br />{v.slice(i + 1)}</>}
+                    </dd>
+                  </Fragment>
+                );
+              })}
             </dl>
           </div>
         </div>

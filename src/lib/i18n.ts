@@ -85,14 +85,11 @@ const en = {
   toolCredits: [
     ["Image generation", "bfl/flux-3-image-klein (Black Forest Labs)"],
     ["Inspection", "google/gemini-3-flash (Google)"],
-    ["Model access", "Vercel AI Gateway"],
-    ["Database", "Cloud Firestore (Firebase)"],
-    ["Hosting", "Vercel"],
     ["Image processing", "Atkinson dithering (after Bill Atkinson)"],
-    ["Fonts", "Courier Prime, BIZ UDGothic (SIL Open Font License)"],
   ] as [string, string][],
   aboutBody: [
     "Image generation models can now render what a text prompt describes with remarkable accuracy. Yet some things remain beyond them: a clock showing 4:37, a glass filled to the brim, a hand with six fingers. Given a prompt that lies outside the distribution of their training data, they tend to output the typical image at the centre of that distribution rather than what was asked.",
+    "Notably, errors appear not only within what is asked but also outside it. A physically self-evident relation, such as a person in a mirror wearing the same clothes as the person in front of it, is not guaranteed unless it is stated in words. The model can draw what it is told, but not what is taken for granted; in other words, it can only draw what has been explained.",
     "This work is a field guide for collecting those failures. The viewer writes an order, an image generation model draws it, and a separate vision-language model inspects the picture against each condition of the order. Pictures that fail a condition are registered as specimens, together with the model name and the date. Since the inspecting model can also be wrong, the viewer may overrule its verdict or add errors it overlooked.",
     "The accumulated specimens are an attempt to describe, empirically, what generative AI is good at and what it is not. When models are updated and a former specimen comes to be drawn correctly, the record will show that the boundary of the distribution has moved.",
   ],
@@ -180,14 +177,11 @@ const ja: typeof en = {
   toolCredits: [
     ["画像生成", "bfl/flux-3-image-klein (Black Forest Labs)"],
     ["検品", "google/gemini-3-flash (Google)"],
-    ["モデル接続", "Vercel AI Gateway"],
-    ["データベース", "Cloud Firestore (Firebase)"],
-    ["ホスティング", "Vercel"],
     ["画像処理", "Atkinson dithering (after Bill Atkinson)"],
-    ["フォント", "Courier Prime, BIZ UDGothic (SIL Open Font License)"],
   ],
   aboutBody: [
     "画像生成AIは、テキストで指示された内容を高い精度で描画できるようになった。しかし、いまだに描けないものも存在する。4時37分を指す時計、縁まで満たされたグラス、6本指の手。学習データの分布から外れた(Out of Distribution)指示に対して、モデルは指示内容よりも、分布の中心にある典型的な像を優先して出力する傾向がある。",
+    "興味深いのは、誤りが指示の内容だけでなく、指示の外側にも現れることである。鏡に映る人物は鏡の前の人物と同じ姿をしている、といった物理的に自明な関係でさえ、言葉で明示されない限り保証されない。生成AIは指示されたものを描くことはできても、指示されていない「当然」を描くことはできない。言い換えれば、それは説明されたものしか描けないのである。",
     "本作品は、その描き間違いを採集するための図鑑である。鑑賞者が注文を書き、画像生成モデルが描画し、別の視覚言語モデルが注文の各条件と画像を照合して検品する。条件を満たさなかった画像は、モデル名と日付とともに標本として登録される。検品を担うモデルもまた誤りうるため、鑑賞者はその判定を覆し、見落とされた誤りを追記することができる。",
     "標本の蓄積は、生成AIが何を得意とし、何を苦手としているのかを経験的に記述する試みである。モデルが更新され、かつての標本が正しく描かれるようになったとき、その記録は分布の境界が移動したことを示すことになる。",
   ],
