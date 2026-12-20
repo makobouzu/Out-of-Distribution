@@ -74,7 +74,7 @@ export async function POST(req: Request) {
         send({ type: "done", id, claim, storable: true });
         sweepExpired().catch((e) => console.error("sweep", e));
       } catch (e) {
-        if (!(e instanceof GatewayError)) console.error("hunt", e);
+        console.error("hunt failed", e instanceof GatewayError ? e.code : e);
         send({ type: "error", code: e instanceof GatewayError ? e.code : "upstream" });
       } finally {
         ctrl.close();

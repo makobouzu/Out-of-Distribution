@@ -56,8 +56,11 @@ async function chatJson(system: string, user: unknown[], oidc: string | null) {
   )) as { choices: { message: { content: string } }[] };
   const text = j.choices?.[0]?.message?.content ?? "";
   const m = text.match(/\{[\s\S]*\}/);
-  if (!m) throw new GatewayError("upstream");
-  return JSON.parse(m[0]) as Record<string, unknown>;
+  try {
+    if (m) return JSON.parse(m[0]) as Record<string, unknown>;
+  } catch {}
+  console.error("chat: unreadable JSON", text.slice(0, 300));
+  throw new GatewayError("upstream");
 }
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -113,12 +116,20 @@ export async function draw(prompt: string, oidc: string | null): Promise<{ b64: 
     50_000,
   )) as { data?: { b64_json?: string; url?: string }[] };
   const img = j.data?.[0];
-  if (img?.b64_json) {
-    const b64 = img.b64_json.replace(/^data:[^,]+,/, "");
-    const mime = b64.startsWith("iVBOR") ? "image/png" : b64.startsWith("UklGR") ? "image/webp" : "image/jpeg";
-    return { b64, mime };
+  let b64 = img?.b64_json?.replace(/^data:[^,]+,/, "") ?? "";
+  if (!b64 && img?.url) {
+    if (img.url.startsWith("data:")) b64 = img.url.replace(/^data:[^,]+,/, "");
+    else {
+      const r = await fetch(img.url, { signal: AbortSignal.timeout(20_000) });
+      if (r.ok) b64 = Buffer.from(await r.arrayBuffer()).toString("base64");
+    }
   }
-  throw new GatewayError("upstream");
+  if (!b64) {
+    console.error("draw: no image in response", JSON.stringify(j).slice(0, 400));
+    throw new GatewayError("upstream");
+  }
+  const mime = b64.startsWith("iVBOR") ? "image/png" : b64.startsWith("UklGR") ? "image/webp" : "image/jpeg";
+  return { b64, mime };
 }
 
 // ---- 3. inspect -----------------------------------------------------------
