@@ -136,46 +136,63 @@ export function Desk({ count, phase }: { count: number | null; phase: DeskPhase 
     : "";
   return (
     <div className={`desk at-${phase}`} aria-hidden>
-      <div className="win console">
-        <div className="titlebar">
-          <span>Shell Tool 1.1</span>
-        </div>
+      <DeskWin cls="console" title="Shell Tool 1.1">
         <pre>{consoleText(phase, count, clock)}</pre>
-      </div>
-      <div className="win clock">
-        <div className="titlebar">
-          <span>Clock Tool 1.1</span>
-        </div>
+      </DeskWin>
+      <DeskWin cls="clock" title="Clock Tool 1.1">
         <pre>{clock}</pre>
-      </div>
+      </DeskWin>
       {/* more windows, only on wide screens */}
-      <div className="win wide perf">
-        <div className="titlebar">
-          <span>Perf Meter 1.1</span>
-        </div>
+      <DeskWin cls="wide perf" title="Perf Meter 1.1">
         <Perf />
-      </div>
-      <div className="win wide cardsWin">
-        <div className="titlebar">
-          <span>Text Tool 1.1 - ~/cards</span>
-        </div>
-        <pre>{CARDS.map((c, i) => `-rw-r--r--  1 ood  ${String(c.en.hint.length * 37).padStart(5)}  ${c.id}.txt${i === 0 ? "" : ""}`).join("\n")}</pre>
-      </div>
-      <div className="win wide spheres">
-        <div className="titlebar">
-          <span>Graphics Tool 1.1</span>
-        </div>
+      </DeskWin>
+      <DeskWin cls="wide cardsWin" title="Text Tool 1.1 - ~/cards">
+        <pre>{CARDS.map((c) => `-rw-r--r--  1 ood  ${String(c.en.hint.length * 37).padStart(5)}  ${c.id}.txt`).join("\n")}</pre>
+      </DeskWin>
+      <DeskWin cls="wide spheres" title="Graphics Tool 1.1">
         <pre>$ spheresdemo</pre>
         <Spheres />
+      </DeskWin>
+      <DeskWin cls="wide topWin" title="Shell Tool 1.1 - top">
+        <pre>{`$ top -b -n 1 | head
+  PID USER  %CPU %MEM COMMAND
+ 4127 ood   97.3 31.2 draw
+ 4128 ood    2.1  8.4 inspect
+  812 ood    0.4  1.1 clocktool
+  640 root   0.1  0.6 sunview
+    1 root   0.0  0.1 init`}</pre>
+      </DeskWin>
+    </div>
+  );
+}
+
+// Background windows can be dragged by their title bar, but do nothing else. The main window stays in front.
+let topZ = 1;
+function DeskWin({ cls, title, children }: { cls: string; title: string; children: ReactNode }) {
+  const [off, setOff] = useState({ x: 0, y: 0 });
+  const [z, setZ] = useState(0);
+  const drag = useRef<{ id: number; sx: number; sy: number; ox: number; oy: number } | null>(null);
+  return (
+    <div className={`win ${cls}`} style={{ translate: `${off.x}px ${off.y}px`, zIndex: z || undefined }}>
+      <div
+        className="titlebar grab"
+        onPointerDown={(e) => {
+          drag.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: off.x, oy: off.y };
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setZ(++topZ);
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d || d.id !== e.pointerId) return;
+          // move in whole pixels steps of 2, like an old window manager's outline drag
+          setOff({ x: d.ox + Math.round((e.clientX - d.sx) / 2) * 2, y: d.oy + Math.round((e.clientY - d.sy) / 2) * 2 });
+        }}
+        onPointerUp={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
+      >
+        <span>{title}</span>
       </div>
-      <div className="wide icons">
-        {["draw", "inspect", "guide", "trash"].map((n) => (
-          <div key={n} className="icon">
-            <span className={`glyph g-${n}`} />
-            <span>{n}</span>
-          </div>
-        ))}
-      </div>
+      {children}
     </div>
   );
 }
