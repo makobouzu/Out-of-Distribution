@@ -256,13 +256,6 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
   .app { padding-left: 24px; padding-right: 24px; }
   .desk { left: 24px; right: 24px; bottom: 8px; height: auto; }
   .console { width: 520px; }
-  /* scattered: some hang off the screen edges, some slip under the main window */
-  .console { left: -40px; top: 32px; }
-  .clock { right: -56px; top: 0; }
-  .perf { left: 136px; top: 192px; }
-  .cardsWin { left: -48px; top: 352px; }
-  .spheres { right: -40px; top: 208px; }
-  .topWin { left: auto; right: 40px; bottom: -48px; }
   .console pre { height: 120px; }
   .main { width: min(760px, calc(100% - 80px)); margin: 88px auto 8px; }
   .verdict, .detail { --plate: 46dvh; }
