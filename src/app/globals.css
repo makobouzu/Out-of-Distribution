@@ -367,3 +367,11 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .adminCost input { width: 72px; height: 32px; padding: 0 8px; border: 2px solid var(--ink); font: inherit; font-size: 16px; background: var(--paper); }
 .adminCost .ghost { min-height: 32px; padding: 0 16px; border-radius: 8px; font-size: 12px; }
 .adminNote { margin-top: 8px; font-size: 12px; line-height: 16px; }
+
+/* ---------------------------------------------------------------- small embed (poster) */
+.embedPoster { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: var(--paper) var(--stipple) 0 0 / 2px 2px; font-family: var(--mono); }
+.embedPoster .win { width: 100%; max-width: 320px; }
+.embedBody { display: grid; gap: 8px; padding: 16px; }
+.embedCmd, .embedSub { font-size: 12px; line-height: 16px; }
+.embedBody h1 { font-size: 28px; line-height: 32px; font-weight: 700; margin-bottom: 8px; }
+.embedBody .primary { display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 999px; font-size: 12px; text-decoration: none; }

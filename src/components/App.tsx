@@ -5,7 +5,7 @@ import type React from "react";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { CARDS, cardById } from "@/lib/cards";
 import { DEFAULT_MODEL, MODELS, modelById, modelByKey, type ModelKey } from "@/lib/models";
-import { getStats, hunt, listPage, publish } from "@/lib/client";
+import { getStats, hunt, listPage, markFresh, publish } from "@/lib/client";
 import { dict } from "@/lib/i18n";
 import type { Condition, Lang } from "@/lib/types";
 import { missCount } from "@/lib/types";
@@ -39,6 +39,15 @@ export default function App() {
       setEmbedded(true);
     }
   }, []);
+  // a small embed (a portfolio thumbnail such as 280×360) shows a poster with a link to the full work instead
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    if (!embedded) return;
+    const fit = () => setCompact(window.innerWidth < 480 || window.innerHeight < 560);
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [embedded]);
   const t = dict[lang];
   const [phase, setPhase] = useState<Phase>("intro");
   const [about, setAbout] = useState(false);
@@ -186,6 +195,7 @@ export default function App() {
     setPubError(null);
     try {
       const n = await publish(run.id, run.claim, human, extra);
+      markFresh();
       setAdded(n);
       setCount((c) => Math.max(c ?? 0, n));
     } catch (e) {
@@ -198,6 +208,25 @@ export default function App() {
   const err = (code?: string) => (code ? (t.errors[code] ?? t.errors.default) : "");
   const title = lang === "ja" ? run.titleJa : run.titleEn;
   const c = CARDS[cardIdx];
+
+  if (compact)
+    return (
+      <div className="embedPoster">
+        <div className="win">
+          <header className="titlebar">
+            <span>Shell Tool 1.1</span>
+          </header>
+          <div className="embedBody">
+            <p className="embedCmd">$ cat README</p>
+            <p className="embedSub">{t.subtitle}</p>
+            <h1>Out of Distribution</h1>
+            <a className="primary" href="/" target="_blank" rel="noopener">
+              {t.openTab} ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    );
 
   const tool =
     phase === "intro" ? "Shell Tool" : phase === "deck" ? "Card Tool" : phase === "order" ? "Order Tool" : phase === "guide" ? "Field Guide" : "Graphics Tool";

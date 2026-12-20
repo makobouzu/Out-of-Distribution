@@ -48,10 +48,28 @@ export async function publish(id: string, claim: string, human: (boolean | null)
 
 export type Page = { items: Specimen[]; more?: boolean; offline?: boolean };
 
+/**
+ * The field-guide list is cached at the edge for a few seconds. Right after this visitor adds a specimen, their
+ * requests carry a one-off key so they see it at once (for the next few minutes, on this tab only).
+ */
+const FRESH_KEY = "ood.fresh";
+export function markFresh() {
+  try {
+    sessionStorage.setItem(FRESH_KEY, String(Date.now()));
+  } catch {}
+}
+function freshParam(q: URLSearchParams) {
+  try {
+    const t = Number(sessionStorage.getItem(FRESH_KEY));
+    if (t && Date.now() - t < 5 * 60_000) q.set("fresh", String(t));
+  } catch {}
+}
+
 export async function listPage(before?: number, model?: string): Promise<Page> {
   const q = new URLSearchParams();
   if (before) q.set("before", String(before));
   if (model) q.set("model", model);
+  freshParam(q);
   const res = await fetch(`/api/specimens${q.size ? `?${q}` : ""}`);
   if (!res.ok) throw new Error("default");
   return res.json();
@@ -59,7 +77,9 @@ export async function listPage(before?: number, model?: string): Promise<Page> {
 
 export type ModelStat = { key: string; n: number; miss: number; left: number };
 export async function getStats(): Promise<ModelStat[]> {
-  const res = await fetch("/api/specimens?stats=1");
+  const q = new URLSearchParams({ stats: "1" });
+  freshParam(q);
+  const res = await fetch(`/api/specimens?${q}`);
   if (!res.ok) return [];
   return ((await res.json()) as { stats?: ModelStat[] }).stats ?? [];
 }
