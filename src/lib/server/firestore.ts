@@ -15,9 +15,10 @@ const fromJson = (() => {
     return {};
   }
 })();
-const projectId = clean(process.env.FIREBASE_PROJECT_ID) || fromJson.project_id || "";
-const clientEmail = clean(process.env.FIREBASE_CLIENT_EMAIL) || fromJson.client_email || "";
-const privateKey = (clean(process.env.FIREBASE_PRIVATE_KEY) || fromJson.private_key || "").replace(/\\n/g, "\n").replace(/\r/g, "");
+// The JSON, when given, wins: it keeps the email and key of one service account together.
+const projectId = fromJson.project_id || clean(process.env.FIREBASE_PROJECT_ID);
+const clientEmail = fromJson.client_email || clean(process.env.FIREBASE_CLIENT_EMAIL);
+const privateKey = (fromJson.private_key || clean(process.env.FIREBASE_PRIVATE_KEY)).replace(/\\n/g, "\n").replace(/\r/g, "");
 
 export const dbEnabled = () => Boolean(projectId && clientEmail && privateKey);
 
