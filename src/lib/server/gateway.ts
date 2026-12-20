@@ -44,7 +44,8 @@ async function chatJson(system: string, user: unknown[], oidc: string | null) {
     {
       model: JUDGE_MODEL,
       temperature: 0,
-      max_tokens: 900,
+      max_tokens: 4000,
+      reasoning_effort: "low",
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: system },
