@@ -16,7 +16,7 @@ const en = {
   guide: "Field guide",
 
   deckTitle: "Pick a weakness",
-  deckNote: "Each card is a known blind spot. Use one as a starting point.",
+  deckNote: "Things image generators are said to get wrong. Not a sure catch: the example may still come out right.",
   useCard: "Use this card",
   free: "Write freely",
   prev: "Previous card",
@@ -98,7 +98,7 @@ const ja: typeof en = {
   guide: "図鑑を見る",
 
   deckTitle: "弱点を選ぶ",
-  deckNote: "カードはAIの知られた死角。出発点として使ってください。",
+  deckNote: "画像生成AIが苦手とされていることを集めました。例の通りに書いても、必ず外れるとは限りません。",
   useCard: "このカードを使う",
   free: "自由に書く",
   prev: "前のカード",
