@@ -214,6 +214,9 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .manHead { display: flex; justify-content: space-between; margin: 8px 0 8px; }
 .man h3 { font-size: 16px; font-weight: 700; margin-top: 16px; line-height: 24px; }
 .man .ind { padding-left: 2.5em; margin-bottom: 8px; }
+.man .creditList { display: grid; grid-template-columns: max-content 1fr; gap: 0 16px; margin-top: 0; }
+.man .creditList dd { margin: 0; }
+.man .creditList a { text-decoration: underline; text-underline-offset: 2px; }
 :lang(ja) .man { line-height: 24px; font-size: 12px; }
 
 /* ---------------------------------------------------------------- sizes */

@@ -429,8 +429,16 @@ export default function App() {
                 {p}
               </p>
             ))}
-            <h3>AUTHOR</h3>
-            <p className="ind">{t.credits}</p>
+            <h3>CREDITS</h3>
+            <dl className="ind creditList">
+              <dt>Concept &amp; Development</dt>
+              <dd>
+                <a href="https://www.mako-bouzu.com" target="_blank" rel="noopener noreferrer">
+                  Makoto Amano
+                </a>{" "}
+                (2026)
+              </dd>
+            </dl>
           </div>
         </div>
       )}
