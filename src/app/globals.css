@@ -73,7 +73,7 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 
 .secHead { flex: none; display: grid; gap: 2px; }
 .secHead h2 { font-size: 20px; font-weight: 700; line-height: 24px; }
-.secHead p { font-size: 12px; line-height: 16px; }
+.secHead p { font-size: 12px; line-height: 16px; white-space: pre-line; }
 .secHead.row { grid-auto-flow: column; justify-content: space-between; align-items: baseline; }
 .note { font-size: 12px; line-height: 16px; }
 .note.small, .error.small { font-size: 12px; line-height: 16px; }
