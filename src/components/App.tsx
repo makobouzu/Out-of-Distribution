@@ -5,7 +5,7 @@ import type React from "react";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { CARDS, cardById } from "@/lib/cards";
 import { DEFAULT_MODEL, MODELS, modelById, modelByKey, type ModelKey } from "@/lib/models";
-import { getStats, hunt, listPage, markFresh, publish } from "@/lib/client";
+import { addLine, getStats, hunt, listPage, markFresh, publish } from "@/lib/client";
 import { dict } from "@/lib/i18n";
 import type { Condition, Lang } from "@/lib/types";
 import { missCount } from "@/lib/types";
@@ -89,7 +89,9 @@ export default function App() {
   const [human, setHuman] = useState<(boolean | null)[]>([]);
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState<number | null>(null);
-  const [extra, setExtra] = useState<string[]>([]);
+  const [extra, setExtra] = useState<{ i: number; en: string; ja: string }[]>([]);
+  const [lineBusy, setLineBusy] = useState(false);
+  const [lineErr, setLineErr] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [draftLine, setDraftLine] = useState("");
   const [pubError, setPubError] = useState<string | null>(null);
@@ -145,6 +147,7 @@ export default function App() {
     setHuman([]);
     setExtra([]);
     setAdding(false);
+    setLineErr(null);
     setAdded(null);
     setPubError(null);
     setPhase("work");
@@ -171,7 +174,7 @@ export default function App() {
   const base = run.conditions ?? [];
   const conditions: Condition[] = [
     ...base.map((c, i) => (human[i] === null || human[i] === undefined ? c : { ...c, human: human[i] as boolean })),
-    ...extra.map((x) => ({ en: x, ja: x, judge: true, human: false, added: true })),
+    ...extra.map((x) => ({ en: x.en, ja: x.ja, judge: true, human: false, added: true })),
   ];
   const miss = run.judged ? missCount(conditions) : 0;
 
@@ -194,7 +197,7 @@ export default function App() {
     setBusy(true);
     setPubError(null);
     try {
-      const n = await publish(run.id, run.claim, human, extra);
+      const n = await publish(run.id, run.claim, human, extra.map((x) => x.i));
       markFresh();
       setAdded(n);
       setCount((c) => Math.max(c ?? 0, n));
@@ -416,16 +419,27 @@ export default function App() {
                   (adding ? (
                     <form
                       className="addForm"
-                      onSubmit={(e) => {
+                      onSubmit={async (e) => {
                         e.preventDefault();
                         const v = draftLine.replace(/\s+/g, " ").trim().slice(0, 80);
-                        if (v) setExtra((xs) => [...xs, v]);
-                        setDraftLine("");
-                        setAdding(false);
+                        if (!v || lineBusy || !run.id || !run.claim) return;
+                        setLineBusy(true);
+                        setLineErr(null);
+                        try {
+                          const l = await addLine(run.id, run.claim, v);
+                          setExtra((xs) => [...xs, l]);
+                          setDraftLine("");
+                          setAdding(false);
+                        } catch (err) {
+                          setLineErr((err as Error).message === "rejected" ? t.lineRejected : t.lineFailed);
+                        } finally {
+                          setLineBusy(false);
+                        }
                       }}
                     >
-                      <input value={draftLine} maxLength={80} placeholder={t.addPlaceholder} onChange={(e) => setDraftLine(e.target.value)} autoFocus />
-                      <button type="submit" className="primary">{t.addOk}</button>
+                      <input value={draftLine} maxLength={80} placeholder={t.addPlaceholder} disabled={lineBusy} onChange={(e) => setDraftLine(e.target.value)} autoFocus />
+                      <button type="submit" className="primary" disabled={lineBusy}>{lineBusy ? t.addBusy : t.addOk}</button>
+                      {lineErr && <p className="lineErr">{lineErr}</p>}
                     </form>
                   ) : (
                     <button type="button" className="addLine" onClick={() => setAdding(true)}>

@@ -35,7 +35,19 @@ export async function hunt(body: { order: string; card?: string; remixOf?: strin
   if (!ended) onEvent({ type: "error", code: "default" });
 }
 
-export async function publish(id: string, claim: string, human: (boolean | null)[], extra: string[] = []) {
+/** Rewrites a visitor's note about what went wrong into a checklist line (both languages). */
+export async function addLine(id: string, claim: string, text: string) {
+  const res = await fetch("/api/line", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, claim, text }),
+  });
+  const j = (await res.json().catch(() => ({}))) as { i?: number; en?: string; ja?: string; error?: string };
+  if (!res.ok || typeof j.i !== "number" || !j.en) throw new Error(j.error ?? "default");
+  return { i: j.i, en: j.en, ja: j.ja || j.en };
+}
+
+export async function publish(id: string, claim: string, human: (boolean | null)[], extra: number[] = []) {
   const res = await fetch("/api/publish", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

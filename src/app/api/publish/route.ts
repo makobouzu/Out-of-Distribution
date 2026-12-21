@@ -39,13 +39,10 @@ export async function POST(req: Request) {
     const h = human[i];
     return typeof h === "boolean" && h !== c.judge ? { ...c, human: h } : { ...c, human: undefined };
   });
-  // Up to 3 lines the visitor added: things the picture got wrong that the inspector did not check.
-  const extra = (Array.isArray(body.extra) ? body.extra : [])
-    .filter((x): x is string => typeof x === "string")
-    .map((x) => x.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80))
-    .filter(Boolean)
-    .slice(0, 3);
-  for (const x of extra) conditions.push({ en: x, ja: x, judge: true, human: false, added: true });
+  // Up to 3 lines the visitor added (indices into the lines /api/line prepared and checked).
+  const lines = Array.isArray(doc.extraLines) ? (doc.extraLines as { en: string; ja: string }[]) : [];
+  const picked = [...new Set((Array.isArray(body.extra) ? body.extra : []).filter((x): x is number => Number.isInteger(x) && x >= 0 && x < lines.length))].slice(0, 3);
+  for (const i of picked) conditions.push({ en: lines[i].en, ja: lines[i].ja, judge: true, human: false, added: true });
   const miss = missCount(conditions);
   if (miss < 1) return json({ error: "drawn" }, 400);
 
@@ -55,7 +52,7 @@ export async function POST(req: Request) {
     "specimens",
     id,
     { conditions, miss, number, listed: number, ...(m ? { [`lm_${m.key}`]: number } : {}), publishedAt: new Date() },
-    ["expireAt"],
+    ["expireAt", "extraLines"],
   );
   await patch("images", id, {}, ["expireAt"]);
   return json({ number });

@@ -199,6 +199,7 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .addForm { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; }
 .addForm input { height: 40px; padding: 0 8px; border: 2px solid var(--ink); font: inherit; font-size: 16px; background: var(--paper); min-width: 0; }
 .addForm .primary { min-height: 40px; padding: 0 16px; }
+.addForm .lineErr { grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 16px; }
 .checks li { border-bottom: 1px dotted var(--ink); }
 .checks li > button, .checks li > div { width: 100%; display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 8px; padding: 8px 0; align-items: start; }
 .checks li > button:active { background: var(--ink); color: var(--paper); }
