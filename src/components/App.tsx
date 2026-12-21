@@ -516,9 +516,9 @@ export default function App() {
               <dt>Concept &amp; Development</dt>
               <dd>
                 <a href="https://www.mako-bouzu.com" target="_blank" rel="noopener noreferrer">
-                  Makoto Amano
+                  makobouzu
                 </a>{" "}
-                <span className="nowrap">(2026)</span>
+                <span className="nowrap">(Makoto Amano)</span>
               </dd>
               {t.toolCredits.map(([k, v]) => {
                 // a line break before the bracket, so names never wrap in odd places

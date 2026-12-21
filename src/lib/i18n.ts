@@ -100,7 +100,7 @@ const en = {
     "This work is a field guide for collecting those failures. The viewer writes an order, an image generation model draws it, and a separate vision-language model inspects the picture against each condition of the order. Pictures that fail a condition are registered as specimens, together with the model name and the date. Since the inspecting model can also be wrong, the viewer may overrule its verdict or add errors it overlooked.",
     "The viewer chooses which of several image generation models to order from, so the guide also becomes material for comparing the tendencies of each model. The accumulated specimens are an attempt to describe, empirically, what generative AI is good at and what it is not. When models are updated and a former specimen comes to be drawn correctly, the record will show that the boundary of the distribution has moved.",
   ],
-  credits: "Makoto Amano, 2026",
+  credits: "makobouzu (Makoto Amano), 2026",
 };
 
 const ja: typeof en = {
@@ -199,7 +199,7 @@ const ja: typeof en = {
     "本作品は、その描き間違いを採集するための図鑑である。鑑賞者が注文を書き、画像生成モデルが描画し、別の視覚言語モデルが注文の各条件と画像を照合して検品する。条件を満たさなかった画像は、モデル名と日付とともに標本として登録される。検品を担うモデルもまた誤りうるため、鑑賞者はその判定を覆し、見落とされた誤りを追記することができる。",
     "注文先は複数の画像生成モデルから選ぶことができ、図鑑はモデルごとの描き間違いの傾向を比較する資料にもなる。標本の蓄積は、生成AIが何を得意とし、何を苦手としているのかを経験的に記述する試みである。モデルが更新され、かつての標本が正しく描かれるようになったとき、その記録は分布の境界が移動したことを示すことになる。",
   ],
-  credits: "Makoto Amano, 2026",
+  credits: "makobouzu (Makoto Amano), 2026",
 };
 
 export const dict = { en, ja } satisfies Record<Lang, typeof en>;
