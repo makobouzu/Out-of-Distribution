@@ -47,7 +47,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${mono.variable} ${ja.variable}`}>
+    // translate="no" and the notranslate meta: the work has its own English / Japanese switch.
+    // A browser translator (Chrome's Google Translate) rewrites the page's text nodes behind React's back,
+    // which mistranslated the orders and verdicts and left buttons that no longer worked.
+    <html lang="en" translate="no" className={`notranslate ${mono.variable} ${ja.variable}`}>
+      <head>
+        <meta name="google" content="notranslate" />
+      </head>
       <body>{children}</body>
     </html>
   );
