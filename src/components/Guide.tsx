@@ -52,7 +52,7 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
     if (!page?.more || loadingMore || !page.items.length) return;
     setLoadingMore(true);
     listPage(page.items[page.items.length - 1].number, filter || undefined)
-      .then((p) => setPage((cur) => (cur ? { ...p, items: [...cur.items, ...p.items.filter((x) => !cur.items.some((y) => y.id === x.id))] } : p)))
+      .then((p) => setPage((cur) => (cur ? { ...p, total: cur.total, items: [...cur.items, ...p.items.filter((x) => !cur.items.some((y) => y.id === x.id))] } : p)))
       .catch(() => {})
       .finally(() => setLoadingMore(false));
   }, [page, loadingMore, filter]);
@@ -87,7 +87,7 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
   }, [openId, page, onOpen]);
 
   const items = page?.items ?? [];
-  const latest = items[0]?.number;
+  const total = page?.total ?? items[0]?.number;
 
   if (detail) {
     const title = lang === "ja" ? detail.titleJa : detail.titleEn;
@@ -139,7 +139,7 @@ export default function Guide({ lang, t, openId, onOpen, onRemix, onHunt }: Prop
     <section className="guide">
       <div className="secHead row">
         <h2>{t.guideTitle}</h2>
-        {latest !== undefined && !filter && <p>{t.collected(latest)}</p>}
+        {total !== undefined && !filter && <p>{t.collected(total)}</p>}
       </div>
       <div className="modelFilter">
         <Pick

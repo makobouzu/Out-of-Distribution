@@ -177,6 +177,20 @@ export async function listDesc(col: string, field: string, limit: number, before
   return rows.filter((r) => r.document).map((r) => ({ id: idOf(r.document!), ...decFields(r.document!.fields ?? {}) }));
 }
 
+/** How many documents have a number above 0 in `field` (counted by the database, without reading them). */
+export async function countWith(col: string, field: string): Promise<number> {
+  const rows = (await call(":runAggregationQuery", {
+    method: "POST",
+    body: JSON.stringify({
+      structuredAggregationQuery: {
+        structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op: "GREATER_THAN", value: enc(0) } } },
+        aggregations: [{ alias: "n", count: {} }],
+      },
+    }),
+  })) as { result?: { aggregateFields?: Record<string, Val> } }[];
+  return Number(dec(rows.find((r) => r.result)?.result?.aggregateFields?.n ?? { integerValue: "0" }));
+}
+
 export async function remove(col: string, id: string) {
   await call(`/${col}/${encodeURIComponent(id)}`, { method: "DELETE" });
 }

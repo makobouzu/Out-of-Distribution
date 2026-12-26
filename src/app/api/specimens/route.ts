@@ -1,4 +1,4 @@
-import { dbEnabled, get, listDesc, patch } from "@/lib/server/firestore";
+import { countWith, dbEnabled, get, listDesc, patch } from "@/lib/server/firestore";
 import { MODELS, modelById, modelByKey } from "@/lib/models";
 import { limitFor, modelLimits, today } from "@/lib/server/guard";
 import { toPublic } from "@/lib/server/specimens";
@@ -36,7 +36,12 @@ export async function GET(req: Request) {
     const before = Number(url.searchParams.get("before"));
     const model = modelByKey(url.searchParams.get("model"));
     const field = model ? `lm_${model.key}` : "listed";
-    const rows = await listDesc("specimens", field, PAGE + 1, Number.isFinite(before) && before > 0 ? before : undefined);
+    const next = Number.isFinite(before) && before > 0;
+    const [rows, total] = await Promise.all([
+      listDesc("specimens", field, PAGE + 1, next ? before : undefined),
+      // how many are on show now: the numbers themselves keep counting past the ones that were taken down
+      next || model ? undefined : countWith("specimens", "listed").catch((e) => { console.error("count", e); return undefined; }),
+    ]);
     // specimens published before models could be chosen get their per-model index the first time they are listed
     if (!model)
       for (const d of rows as Record<string, unknown>[]) {
@@ -45,7 +50,7 @@ export async function GET(req: Request) {
           patch("specimens", String(d.id), { [`lm_${m.key}`]: d.listed }).catch(() => {});
       }
     const items = rows.map(toPublic).filter(Boolean).slice(0, PAGE);
-    return cached({ items, more: rows.length > PAGE });
+    return cached({ items, more: rows.length > PAGE, total });
   } catch (e) {
     console.error("specimens", e);
     // Storage is misconfigured or down: show the guide as offline rather than an error.

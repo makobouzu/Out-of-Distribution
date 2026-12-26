@@ -75,7 +75,9 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .secHead { flex: none; display: grid; gap: 2px; }
 .secHead h2 { font-size: 20px; font-weight: 700; line-height: 24px; }
 .secHead p { font-size: 12px; line-height: 16px; white-space: pre-line; }
-.secHead.row { grid-auto-flow: column; justify-content: space-between; align-items: baseline; }
+.secHead.row { grid-auto-flow: column; justify-content: space-between; align-items: baseline; gap: 16px; }
+.secHead.row h2 { white-space: nowrap; }
+.secHead.row p { text-align: right; }
 .note { font-size: 12px; line-height: 16px; }
 .note.small, .error.small { font-size: 12px; line-height: 16px; }
 .error { font-size: 16px; line-height: 24px; }
@@ -209,7 +211,7 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
 .overruled .mark { outline: 1px dashed var(--ink); outline-offset: 1px; }
 .what { display: grid; }
 .cond { font-size: 16px; line-height: 24px; }
-.noteLine { font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.noteLine { font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
 .noteLine::before { content: "→ "; }
 .noteLine:empty { display: none; }
 .added { font-size: 12px; text-align: center; line-height: 16px; }
@@ -267,7 +269,6 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
   .verdict, .detail { --plate: 27dvh; }
   .primary, .ghost { min-height: 40px; }
   .ordered { -webkit-line-clamp: 1; }
-  .noteLine { display: none; }
   .intro h1 { font-size: 40px; line-height: 40px; }
   .wcard { gap: 8px; }
 }
@@ -289,6 +290,7 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
   /* centred: the same gap on the left and right, and above and below */
   .main { margin: 48px 24px; }
   @media (max-height: 720px) { .main { margin: 40px 24px; } }
+  .actions.two { grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1.2fr); }
   .actions.two .primary, .actions.two .ghost { padding: 0 4px; }
   /* scattered: some hang off the screen edge, none line up */
   .perf { left: -72px; top: 136px; }
@@ -311,6 +313,28 @@ mark { background: var(--ink); color: var(--paper); padding: 0 2px; }
   .main { width: min(760px, calc(100% - 80px)); margin: 88px auto 8px; }
   .verdict, .detail { --plate: 46dvh; }
   .intro h1 { font-size: 64px; line-height: 64px; }
+}
+/* the narrowest phones: the window takes the whole width, so the title and the menu fit */
+@media (max-width: 359px) {
+  .main { margin-left: 0; margin-right: 0; }
+  .intro h1 { font-size: 36px; }
+  .titlebar nav button { padding: 0 4px; }
+}
+/* a phone on its side: one full window, and a screen taller than it scrolls inside the window */
+@media (max-height: 480px) and (orientation: landscape) {
+  .main { width: 100%; margin: 0; }
+  .stage > section { overflow-y: auto; overscroll-behavior: contain; }
+  .introMain { flex: none; justify-content: flex-start; gap: 8px; margin: auto 0; }
+  .introMain .prompt { display: none; }
+  .intro h1 { font-size: 40px; line-height: 40px; }
+  .intro h1 br { display: none; }
+  .intro .lead { max-width: none; }
+  .cardWrap, .gridScroll, .checkScroll { flex: none; overflow: visible; }
+  .verdict, .detail { --plate: 60dvh; }
+  .orderBox textarea { height: 80px; }
+  /* the buttons stay in reach while the rest scrolls */
+  .foot { position: sticky; bottom: 0; z-index: 2; padding-top: 8px; background: var(--paper); }
+  .about { inset: calc(var(--sat) + 8px) 16px calc(var(--sab) + 16px) 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }

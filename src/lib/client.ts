@@ -58,7 +58,7 @@ export async function publish(id: string, claim: string, human: (boolean | null)
   return j.number;
 }
 
-export type Page = { items: Specimen[]; more?: boolean; offline?: boolean };
+export type Page = { items: Specimen[]; more?: boolean; total?: number; offline?: boolean };
 
 /**
  * The field-guide list is cached at the edge for a few seconds. Right after this visitor adds a specimen, their

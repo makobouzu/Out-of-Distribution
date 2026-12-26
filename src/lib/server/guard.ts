@@ -64,14 +64,16 @@ export async function withinDailyLimit(modelKey: string): Promise<"ok" | "closed
   if (dbEnabled()) {
     try {
       const month = day.slice(0, 6);
-      const [all, mine] = await Promise.all([
+      // the model's own cap first: an order it refuses must not use up the day's total for the other models
+      const mine = await increment("counters", `day-${day}`, modelKey);
+      if (mine > cap) return "model";
+      const [all] = await Promise.all([
         increment("counters", `day-${day}`, "n"),
-        increment("counters", `day-${day}`, modelKey),
         // monthly totals, so the admin history stays cheap to read as it grows
         increment("counters", `month-${month}`, "n").catch(() => 0),
         increment("counters", `month-${month}`, modelKey).catch(() => 0),
       ]);
-      return all > DAILY_LIMIT ? "closed" : mine > cap ? "model" : "ok";
+      return all > DAILY_LIMIT ? "closed" : "ok";
     } catch (e) {
       console.error("daily counter", e);
     }
@@ -80,9 +82,10 @@ export async function withinDailyLimit(modelKey: string): Promise<"ok" | "closed
     localDay = day;
     for (const k of Object.keys(localCount)) delete localCount[k];
   }
-  localCount.n = (localCount.n ?? 0) + 1;
   localCount[modelKey] = (localCount[modelKey] ?? 0) + 1;
-  return localCount.n > DAILY_LIMIT ? "closed" : localCount[modelKey] > cap ? "model" : "ok";
+  if (localCount[modelKey] > cap) return "model";
+  localCount.n = (localCount.n ?? 0) + 1;
+  return localCount.n > DAILY_LIMIT ? "closed" : "ok";
 }
 
 export const newId = () => randomBytes(9).toString("base64url");

@@ -13,8 +13,8 @@ const PAGE = 24;
 const out = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...adminHeaders } });
 
-function gate(req: Request) {
-  const a = checkAdmin(req);
+async function gate(req: Request) {
+  const a = await checkAdmin(req);
   if (a === "off") return out({ error: "not_found" }, 404);
   if (a === "slow") return out({ error: "slow_down" }, 429);
   if (a === "denied") return out({ error: "denied" }, 401);
@@ -27,7 +27,7 @@ function gate(req: Request) {
  * with view=all, every picture ever drawn (published or not) by time of drawing.
  */
 export async function GET(req: Request) {
-  const g = gate(req);
+  const g = await gate(req);
   if (g) return g;
   const url = new URL(req.url);
   const before = Number(url.searchParams.get("before"));
@@ -118,7 +118,7 @@ export async function GET(req: Request) {
 /** POST {id, hidden} → hide a specimen from the field guide, or show it again. Nothing is deleted. */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return out({ error: "forbidden" }, 403);
-  const g = gate(req);
+  const g = await gate(req);
   if (g) return g;
   let id = "", hidden: boolean | null = null;
   let limits: Record<string, number> | null = null;

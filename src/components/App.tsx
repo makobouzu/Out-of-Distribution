@@ -51,7 +51,8 @@ export default function App() {
   const t = dict[lang];
   const [phase, setPhase] = useState<Phase>("intro");
   const [about, setAbout] = useState(false);
-  const [count, setCount] = useState<number | null>(null);
+  const [count, setCount] = useState<number | null>(null); // the newest number
+  const [shown, setShown] = useState<number | null>(null); // how many are on show
 
   const [cardIdx, setCardIdx] = useState(0);
   const [card, setCard] = useState<string | undefined>();
@@ -111,7 +112,10 @@ export default function App() {
       setPhase("guide");
     }
     listPage()
-      .then((p) => setCount(p.offline ? null : (p.items[0]?.number ?? 0)))
+      .then((p) => {
+        setCount(p.offline ? null : (p.items[0]?.number ?? 0));
+        setShown(p.offline ? null : (p.total ?? p.items[0]?.number ?? 0));
+      })
       .catch(() => {});
   }, []);
 
@@ -201,6 +205,7 @@ export default function App() {
       markFresh();
       setAdded(n);
       setCount((c) => Math.max(c ?? 0, n));
+      setShown((c) => (c === null ? c : c + 1));
     } catch (e) {
       setPubError((e as Error).message);
     } finally {
@@ -236,7 +241,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Desk count={count} phase={phase} />
+      <Desk count={count} shown={shown} phase={phase} />
 
       <div className="win main">
         <header className="titlebar">
@@ -262,12 +267,12 @@ export default function App() {
               <p className="prompt">$ cat README</p>
               <p className="kicker">{t.subtitle}</p>
               <h1>
-                Out of
+                Out of{" "}
                 <br />
                 Distribution
               </h1>
               <p className="lead">{t.lead}</p>
-              {count !== null && <p className="count">{t.collected(count)}</p>}
+              {shown !== null && <p className="count">{t.collected(shown)}</p>}
               <p className="prompt">
                 $ <i className="cursor" aria-hidden />
               </p>

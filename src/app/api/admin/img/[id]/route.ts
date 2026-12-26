@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 /** The picture of any specimen, hidden ones included, for the admin page only. */
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
-  if (checkAdmin(req) !== "ok" || !dbEnabled() || !/^[\w-]{6,20}$/.test(id)) return new Response(null, { status: 404, headers: adminHeaders });
+  if ((await checkAdmin(req)) !== "ok" || !dbEnabled() || !/^[\w-]{6,20}$/.test(id)) return new Response(null, { status: 404, headers: adminHeaders });
   try {
     const d = await get("images", id);
     if (!d || typeof d.data !== "string") return new Response(null, { status: 404, headers: adminHeaders });

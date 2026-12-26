@@ -81,7 +81,7 @@ const p2 = (n: number) => String(n).padStart(2, "0");
 type DeskPhase = "intro" | "deck" | "order" | "work" | "verdict" | "guide";
 
 /** What the background terminal shows on each screen: a little Linux session that follows along. */
-function consoleText(phase: DeskPhase, count: number | null, clock: string) {
+function consoleText(phase: DeskPhase, count: number | null, shown: number | null, clock: string) {
   const n = count ?? 0;
   const last = Math.max(1, n);
   switch (phase) {
@@ -115,7 +115,7 @@ $ `;
 -rw-r--r-- 1 ood ood 181K ${String(last).padStart(4, "0")}.jpg
 -rw-r--r-- 1 ood ood 176K ${String(Math.max(1, last - 1)).padStart(4, "0")}.jpg
 $ ls /var/lib/ood/specimens | wc -l
-${n}
+${shown ?? n}
 $ `;
     default:
       return `$ uname -a
@@ -127,7 +127,7 @@ $ `;
 }
 
 /** The desktop behind the main window: a terminal and a clock, rearranged a little on every screen. */
-export function Desk({ count, phase }: { count: number | null; phase: DeskPhase }) {
+export function Desk({ count, shown, phase }: { count: number | null; shown: number | null; phase: DeskPhase }) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
@@ -140,7 +140,7 @@ export function Desk({ count, phase }: { count: number | null; phase: DeskPhase 
   return (
     <div className={`desk at-${phase}`} aria-hidden>
       <DeskWin cls="console" title="Shell Tool 1.1">
-        <Typed text={consoleText(phase, count, clock)} restart={phase} />
+        <Typed text={consoleText(phase, count, shown, clock)} restart={phase} />
       </DeskWin>
       <DeskWin cls="clock" title="Clock Tool 1.1">
         <pre>{clock}</pre>
